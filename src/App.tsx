@@ -382,6 +382,51 @@ export default function App() {
             </button>
           </div>
         </section>
+
+        {/* Closing Atmospheric River Banner: "Faster inference. Better economics." */}
+        <section
+          className="economics-banner"
+          id="faster-inference"
+          aria-labelledby="economics-banner-title"
+          data-testid="economics-banner"
+        >
+          <div className="economics-banner__media" aria-hidden="true">
+            <img
+              src="/assets/aistudio/economics-river-bg.png"
+              alt=""
+              className="economics-banner__img"
+              loading="lazy"
+            />
+            <div className="economics-banner__rain" />
+            <div className="economics-banner__water-shimmer" />
+            {/* Isoquant Split-Monolith Architectural Sculpture & Reflection */}
+            <div className="economics-banner__monolith-wrap">
+              <div className="economics-banner__monolith">
+                <div className="economics-banner__monolith-light" />
+                <div className="economics-banner__monolith-dark" />
+              </div>
+              <div className="economics-banner__monolith-island" />
+              <div className="economics-banner__monolith-reflection" />
+            </div>
+            <div className="economics-banner__vignette" />
+          </div>
+
+          <div className="shell economics-banner__content">
+            <h2 id="economics-banner-title">
+              Faster inference. Better economics.
+            </h2>
+            <div className="economics-banner__actions">
+              <button
+                type="button"
+                className="button button--primary button--ripple-glow mono"
+                onClick={() => openContact("API key & deployment access")}
+                data-testid="economics-cta-btn"
+              >
+                GET API KEY <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </section>
       </main>
       <footer className="site-footer shell">
         <div className="footer__main">

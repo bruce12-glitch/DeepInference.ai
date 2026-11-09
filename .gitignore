@@ -11,4 +11,5 @@ coverage/
 bun.lock
 public/assets/aistudio/*
 !public/assets/aistudio/animated-lake.jpg
+!public/assets/aistudio/economics-river-bg.png
 

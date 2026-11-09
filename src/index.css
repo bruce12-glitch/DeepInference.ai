@@ -74,6 +74,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
   background: var(--canvas);
+  /* Minimalistic tech-domain precision reticle cursor */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='2' fill='%23f0f3ef'/%3E%3Cpath d='M12 4v4M12 16v4M4 12h4M16 12h4' stroke='%23f0f3ef' stroke-width='1.1' stroke-opacity='0.65'/%3E%3C/svg%3E") 12 12, crosshair;
 }
 
 body {
@@ -103,8 +105,15 @@ select {
   color: inherit;
 }
 
+button,
+a,
+summary,
+[role="button"] {
+  /* Minimalistic tech-domain corner-bracket interactive cursor */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='10.5' y='10.5' width='3' height='3' fill='%23ffffff'/%3E%3Cpath d='M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4' fill='none' stroke='%23ffffff' stroke-width='1.35'/%3E%3C/svg%3E") 12 12, pointer;
+}
+
 button {
-  cursor: pointer;
   border: 0;
   border-radius: 0;
 }
@@ -126,11 +135,11 @@ input,
 select,
 textarea {
   transition:
-    background 200ms ease,
-    color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    transform 200ms ease;
+    background 220ms var(--ease),
+    color 220ms var(--ease),
+    border-color 220ms var(--ease),
+    box-shadow 220ms var(--ease),
+    transform 220ms var(--ease);
 }
 
 [hidden] {
@@ -235,9 +244,8 @@ em {
 
 /* ============================================================================
    BUTTONS & MONOCHROME WATER-COUPLED EDGE ILLUMINATION
-   Square geometry (border-radius: 0). When the user touches the river water,
-   --ripple-energy animates a crisp white/silver optical edge highlight along
-   the button perimeter (strictly zero neon color).
+   Square geometry (border-radius: 0). Includes subtle specular sweep on hover
+   and water-coupled optical edge highlight (strictly zero neon color).
    ============================================================================ */
 
 @keyframes monochrome-edge-sweep {
@@ -259,24 +267,63 @@ em {
   justify-content: center;
   gap: 8px;
   min-height: 36px;
-  padding: 9px 15px;
+  padding: 9px 16px;
   border-radius: 0;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.025em;
   text-transform: uppercase;
   white-space: nowrap;
   isolation: isolate;
+  overflow: hidden;
+  transition:
+    background 240ms var(--ease),
+    color 240ms var(--ease),
+    border-color 240ms var(--ease),
+    box-shadow 240ms var(--ease),
+    transform 240ms var(--ease);
+}
+
+/* Subtle diagonal specular light sweep across buttons on hover */
+.button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -130%;
+  width: 90%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 80%
+  );
+  transform: skewX(-18deg);
+  transition: left 520ms var(--ease);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.button:hover::after {
+  left: 145%;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .button svg {
-  transition: transform 160ms ease;
+  transition: transform 220ms var(--ease);
 }
 
 .button:hover svg {
-  transform: translateX(2px);
+  transform: translateX(4px);
 }
 
 .button--primary {
@@ -289,6 +336,7 @@ em {
   background: var(--button-hover);
   border-color: #ffffff;
   color: #101211;
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.14);
 }
 
 .button--primary:active {
@@ -304,8 +352,9 @@ em {
 
 .button--secondary:hover {
   background: #ffffff2b;
-  border-color: #ffffff4d;
+  border-color: #ffffff80;
   color: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 .button--secondary:active {
@@ -1689,7 +1738,7 @@ em {
 }
 
 /* ============================================================================
-   THREE.JS INTERACTIVE DOT-MATRIX WORDMARK STAGE AT VERY BOTTOM OF PAGE
+   THREE.JS HIGH-DENSITY MICRO-DOT INFERENCE WAVE LOGO AT VERY BOTTOM OF PAGE
    ============================================================================ */
 
 .footer__wordmark {
@@ -1698,65 +1747,24 @@ em {
   border-top: 1px solid var(--border-hairline);
 }
 
-#deep-inference-stage,
-.deep-inference-stage {
+#logo-stage,
+.deep-inference-logo-stage {
   position: relative;
   width: 100%;
-  height: clamp(250px, 34vw, 370px);
-  background: radial-gradient(circle at 50% 50%, #161817 0%, #101211 75%);
+  height: clamp(210px, 27vw, 330px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #111111;
   border: 1px solid var(--border-hairline);
-  cursor: crosshair;
   overflow: hidden;
 }
 
-#deep-inference-stage canvas,
-.deep-inference-stage canvas {
+#logo-stage canvas,
+.deep-inference-logo-stage canvas {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.deep-inference-controls {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  padding: 5px;
-  background: rgba(19, 19, 19, 0.85);
-  border: 1px solid var(--border-hairline);
-  border-radius: 0;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  z-index: 10;
-  user-select: none;
-}
-
-.deep-inference-mode-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 0;
-  color: #8a8a8e;
-  padding: 6px 12px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.deep-inference-mode-btn:hover {
-  color: #f0f3ef;
-}
-
-.deep-inference-mode-btn.active {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
 }
 
 /* ============================================================================
@@ -1844,12 +1852,21 @@ em {
   color: var(--text);
 }
 
+/* ============================================================================
+   ANIMATED "INSIDE THE SERVING STACK" DIAGRAM (01 Prefill / 02 KV cache / 03 Decode)
+   ============================================================================ */
+
 .focus-detail {
   min-width: 0;
   align-self: start;
   border: 1px solid var(--border-solid-alt);
   background: var(--panel-neutral-3);
   border-radius: 0;
+  transition: border-color 280ms var(--ease);
+}
+
+.focus-detail:hover {
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .focus-detail__heading {
@@ -1863,7 +1880,8 @@ em {
 
 .focus-detail__heading .mono {
   font-size: 10px;
-  color: #999999;
+  color: #c8cbc9;
+  letter-spacing: 0.1em;
 }
 
 .serving-path {
@@ -1881,19 +1899,71 @@ em {
   border: 1px solid #343434;
   position: relative;
   background: var(--panel-neutral-1);
+  overflow: visible;
+  transition:
+    background 260ms var(--ease),
+    border-color 260ms var(--ease),
+    box-shadow 260ms var(--ease),
+    transform 260ms var(--ease);
 }
 
-.serving-node::after {
-  content: "";
+.serving-node:hover {
+  border-color: #888888;
+  transform: translateY(-2px);
+}
+
+/* Subtle top scanline inside the active serving node */
+.serving-node__scan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Inter-stage connector rail & travelling packet */
+.serving-node__connector {
   position: absolute;
   width: 13px;
   height: 1px;
   top: 50%;
   right: -13px;
   background: #555555;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.serving-node > span {
+.serving-node__packet {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: 8px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  animation: servingPacketSlide 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes servingPacketSlide {
+  0% {
+    left: -8px;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 14px;
+    opacity: 0;
+  }
+}
+
+.serving-node > span:not(.serving-node__scan):not(.serving-node__connector) {
   display: block;
   font: 9px var(--font-mono);
   color: #929292;
@@ -1909,11 +1979,31 @@ em {
 
 .serving-path--0 .serving-node:nth-child(2),
 .serving-path--1 .serving-node:nth-child(3),
-.serving-path--2 .serving-node:nth-child(4) {
+.serving-path--2 .serving-node:nth-child(4),
+.serving-node.is-selected {
   background: var(--panel-raised);
   border-color: #ffffff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
 }
 
+.serving-node.is-selected .serving-node__scan {
+  opacity: 1;
+  animation: activeNodeScan 2.2s ease-in-out infinite;
+}
+
+@keyframes activeNodeScan {
+  0%,
+  100% {
+    transform: scaleX(0.35);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* Left Incoming Prompt Request Lines */
 .request-lines {
   display: grid;
   gap: 7px;
@@ -1921,17 +2011,54 @@ em {
 }
 
 .request-lines i {
+  position: relative;
+  display: block;
   height: 1px;
   width: 18px;
-  background: #555555;
+  background: #474747;
+  overflow: hidden;
 }
 
+.request-lines i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  transform: translateX(-100%);
+  animation: requestLineSweep 2.1s ease-in-out infinite;
+  animation-delay: calc(var(--line-idx, 0) * 0.28s);
+}
+
+@keyframes requestLineSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  55%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+/* Right Output Line */
 .output-line {
+  position: relative;
   height: 1px;
   width: 15px;
-  background: #ffffff;
+  background: #777777;
+  overflow: hidden;
 }
 
+.output-line__packet {
+  position: absolute;
+  top: 0;
+  left: -10px;
+  width: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  animation: servingPacketSlide 1.4s linear infinite;
+}
+
+/* 01 Prefill Animated Parallel Token Bars */
 .node-bars {
   display: flex;
   gap: 4px;
@@ -1941,8 +2068,11 @@ em {
 
 .node-bars i {
   width: 9px;
-  height: 30%;
+  height: 34%;
   background: #ffffff;
+  transform-origin: bottom center;
+  animation: prefillBarPulse 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--bar-idx, 0) * 0.18s);
 }
 
 .node-bars i:nth-child(2n) {
@@ -1953,6 +2083,20 @@ em {
   height: 100%;
 }
 
+@keyframes prefillBarPulse {
+  0%,
+  100% {
+    transform: scaleY(0.86);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1.06);
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* 02 KV Cache Animated 12-Cell Paged Memory Grid */
 .node-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1962,13 +2106,32 @@ em {
 
 .node-grid i {
   height: 8px;
-  background: #cccccc;
+  background: #c8c8c8;
+  animation: kvBlockPulse 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--cell-idx, 0) * 0.14s);
 }
 
+.node-grid i.is-paged-dim,
 .node-grid i:nth-child(3n) {
-  opacity: 0.35;
+  background: #5c5c5c;
 }
 
+.node-grid i.is-paged-peak {
+  background: #f5f5f5;
+}
+
+@keyframes kvBlockPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 1;
+    background-color: #ffffff;
+  }
+}
+
+/* 03 Decode Animated Streaming Token Bars */
 .node-tokens {
   display: grid;
   gap: 4px;
@@ -1976,14 +2139,34 @@ em {
 }
 
 .node-tokens i {
+  position: relative;
+  display: block;
   background: #ffffff;
   height: 7px;
-  width: 80%;
+  width: 82%;
+  transform-origin: left center;
+  animation: decodeTokenStream 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: calc(var(--tok-idx, 0) * 0.32s);
 }
 
 .node-tokens i:nth-child(2) {
-  width: 55%;
-  background: #999999;
+  width: 58%;
+  background: #8e8e8e;
+}
+
+@keyframes decodeTokenStream {
+  0% {
+    transform: scaleX(0.42);
+    opacity: 0.55;
+  }
+  55% {
+    transform: scaleX(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.92;
+  }
 }
 
 .focus-detail__caption {
@@ -2144,7 +2327,6 @@ em {
   justify-content: space-between;
   gap: 20px;
   padding: 26px 0;
-  cursor: pointer;
   list-style: none;
 }
 
@@ -2281,7 +2463,6 @@ em {
   align-items: center;
   justify-content: space-between;
   gap: 22px;
-  cursor: pointer;
   padding-block: 24px;
   list-style: none;
   font-size: 16px;
@@ -2340,6 +2521,224 @@ em {
 
 .contact-layout > .button {
   flex-shrink: 0;
+}
+
+/* ============================================================================
+   CLOSING ATMOSPHERIC RIVER BANNER: "Faster inference. Better economics."
+   Uses the provided misty alpine river source image (/assets/aistudio/economics-river-bg.png)
+   ============================================================================ */
+
+.economics-banner {
+  position: relative;
+  width: 100%;
+  min-height: clamp(460px, 54vw, 640px);
+  display: flex;
+  align-items: center;
+  background: #101211;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.economics-banner__media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.economics-banner__img {
+  position: absolute;
+  top: -12%;
+  right: 0;
+  width: 82%;
+  height: 124%;
+  object-fit: cover;
+  object-position: center 54%;
+  filter: saturate(0.28) brightness(0.68) contrast(1.12);
+  transform: scale(1.03);
+  animation: economicsMistDrift 18s ease-in-out infinite alternate;
+}
+
+@keyframes economicsMistDrift {
+  0% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+/* Subtle diagonal rain streaks over the river canyon */
+.economics-banner__rain {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    102deg,
+    transparent 0px,
+    transparent 38px,
+    rgba(220, 232, 226, 0.045) 38px,
+    rgba(220, 232, 226, 0.045) 39px
+  );
+  background-size: 220px 220px;
+  animation: economicsRainFall 1.8s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes economicsRainFall {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -44px 220px;
+  }
+}
+
+/* Subtle horizontal water surface shimmer in the lower half */
+.economics-banner__water-shimmer {
+  position: absolute;
+  left: 30%;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  background: radial-gradient(
+    ellipse 60% 45% at 68% 58%,
+    rgba(215, 228, 222, 0.08),
+    transparent 70%
+  );
+  animation: economicsWaterPulse 5.2s ease-in-out infinite alternate;
+}
+
+@keyframes economicsWaterPulse {
+  0% {
+    opacity: 0.45;
+    transform: scaleX(0.96);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1.04);
+  }
+}
+
+/* Architectural Isoquant Split-Square Monolith & Water Reflection */
+.economics-banner__monolith-wrap {
+  position: absolute;
+  right: clamp(12%, 17vw, 21%);
+  top: 43%;
+  width: clamp(92px, 8.8vw, 134px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
+.economics-banner__monolith {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  background: #141817;
+}
+
+.economics-banner__monolith-light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(225, 232, 228, 0.62) 0%,
+    rgba(138, 148, 143, 0.38) 49.8%,
+    transparent 50.2%
+  );
+}
+
+.economics-banner__monolith-dark {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 49.8%,
+    rgba(16, 20, 19, 0.94) 50.2%,
+    rgba(28, 34, 32, 0.88) 100%
+  );
+}
+
+.economics-banner__monolith-island {
+  width: 185%;
+  height: 18px;
+  margin-top: -2px;
+  background: radial-gradient(
+    ellipse at center,
+    #1c211f 0%,
+    #111513 62%,
+    transparent 100%
+  );
+  border-radius: 50%;
+}
+
+.economics-banner__monolith-reflection {
+  width: 96%;
+  aspect-ratio: 1 / 1.15;
+  margin-top: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(190, 200, 195, 0.22) 0%,
+    rgba(90, 100, 96, 0.09) 55%,
+    transparent 100%
+  );
+  filter: blur(2px);
+  mask-image: repeating-linear-gradient(
+    180deg,
+    #000 0px,
+    #000 3px,
+    rgba(0, 0, 0, 0.35) 5px,
+    #000 7px
+  );
+  animation: monolithRippleReflect 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes monolithRippleReflect {
+  0% {
+    transform: skewX(-1.5deg) scaleY(0.98);
+    opacity: 0.68;
+  }
+  100% {
+    transform: skewX(1.5deg) scaleY(1.02);
+    opacity: 0.92;
+  }
+}
+
+/* Deep radial & linear dark vignette blending seamlessly into #101211 */
+.economics-banner__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(90deg, #101211 0%, #101211 18%, rgba(16, 18, 17, 0.82) 42%, rgba(16, 18, 17, 0.24) 68%, rgba(16, 18, 17, 0.78) 100%),
+    linear-gradient(180deg, #101211 0%, transparent 24%, transparent 74%, #101211 100%);
+}
+
+.economics-banner__content {
+  position: relative;
+  z-index: 4;
+  padding-block: clamp(84px, 11vw, 148px);
+}
+
+.economics-banner__content h2 {
+  font-size: clamp(36px, 4.6vw, 62px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: #f4f6f4;
+  max-width: 920px;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.68);
+}
+
+.economics-banner__actions {
+  margin-top: clamp(24px, 3vw, 34px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 /* ============================================================================
