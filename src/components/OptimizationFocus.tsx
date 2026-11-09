@@ -46,6 +46,7 @@ export function OptimizationFocus({
   onContact: (topic: string) => void;
 }) {
   const [active, setActive] = useState(0);
+
   return (
     <div className="optimization-focus">
       <div className="focus-list">
@@ -90,55 +91,129 @@ export function OptimizationFocus({
           </article>
         ))}
       </div>
-      <div className="focus-detail" aria-live="polite">
+
+      <div className="focus-detail" aria-live="polite" data-testid="serving-stack-diagram">
         <div className="focus-detail__heading">
           <span className="eyebrow">Inside the serving stack</span>
-          <span className="mono">{AREAS[active].stage}</span>
+          <span className="mono focus-detail__stage-tag">{AREAS[active].stage}</span>
         </div>
+
         <div
           className={`serving-path serving-path--${active}`}
-          aria-hidden="true"
+          role="group"
+          aria-label="Animated LLM serving request path"
         >
-          <div className="request-lines">
-            <i />
-            <i />
-            <i />
-            <i />
+          {/* Animated incoming prompt request lines */}
+          <div className="request-lines" aria-hidden="true">
+            <i style={{ ["--line-idx" as string]: 0 }} />
+            <i style={{ ["--line-idx" as string]: 1 }} />
+            <i style={{ ["--line-idx" as string]: 2 }} />
+            <i style={{ ["--line-idx" as string]: 3 }} />
           </div>
-          <div className="serving-node">
+
+          {/* 01 Prefill Node */}
+          <div
+            className={`serving-node ${active === 0 ? "is-selected" : ""}`}
+            onClick={() => setActive(0)}
+            role="button"
+            tabIndex={0}
+            aria-label="01 Prefill stage"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setActive(0);
+              }
+            }}
+          >
+            <span className="serving-node__scan" aria-hidden="true" />
             <span>01</span>
             <strong>Prefill</strong>
-            <div className="node-bars">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
+            <div className="node-bars" aria-hidden="true">
+              <i style={{ ["--bar-idx" as string]: 0 }} />
+              <i style={{ ["--bar-idx" as string]: 1 }} />
+              <i style={{ ["--bar-idx" as string]: 2 }} />
+              <i style={{ ["--bar-idx" as string]: 3 }} />
+              <i style={{ ["--bar-idx" as string]: 4 }} />
             </div>
+            <span className="serving-node__connector" aria-hidden="true">
+              <b className="serving-node__packet" />
+            </span>
           </div>
-          <div className="serving-node">
+
+          {/* 02 KV Cache Node */}
+          <div
+            className={`serving-node ${active === 1 ? "is-selected" : ""}`}
+            onClick={() => setActive(1)}
+            role="button"
+            tabIndex={0}
+            aria-label="02 KV cache stage"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setActive(1);
+              }
+            }}
+          >
+            <span className="serving-node__scan" aria-hidden="true" />
             <span>02</span>
             <strong>KV cache</strong>
-            <div className="node-grid">
+            <div className="node-grid" aria-hidden="true">
               {Array.from({ length: 12 }, (_, i) => (
-                <i key={i} />
+                <i
+                  key={i}
+                  style={{ ["--cell-idx" as string]: i }}
+                  className={
+                    i === 2 || i === 5 || i === 8 || i === 11
+                      ? "is-paged-dim"
+                      : i === 1 || i === 6 || i === 9
+                        ? "is-paged-peak"
+                        : ""
+                  }
+                />
               ))}
             </div>
+            <span className="serving-node__connector" aria-hidden="true">
+              <b
+                className="serving-node__packet"
+                style={{ animationDelay: "0.45s" }}
+              />
+            </span>
           </div>
-          <div className="serving-node">
+
+          {/* 03 Decode Node */}
+          <div
+            className={`serving-node ${active === 2 ? "is-selected" : ""}`}
+            onClick={() => setActive(2)}
+            role="button"
+            tabIndex={0}
+            aria-label="03 Decode stage"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setActive(2);
+              }
+            }}
+          >
+            <span className="serving-node__scan" aria-hidden="true" />
             <span>03</span>
             <strong>Decode</strong>
-            <div className="node-tokens">
-              <i />
-              <i />
-              <i />
+            <div className="node-tokens" aria-hidden="true">
+              <i style={{ ["--tok-idx" as string]: 0 }} />
+              <i style={{ ["--tok-idx" as string]: 1 }} />
+              <i style={{ ["--tok-idx" as string]: 2 }} />
             </div>
           </div>
-          <div className="output-line" />
+
+          {/* Animated output stream rail */}
+          <div className="output-line" aria-hidden="true">
+            <b className="output-line__packet" />
+          </div>
         </div>
+
         <p className="focus-detail__caption">
           {AREAS[active].stage} in the inference request path
         </p>
+
         <div className="focus-checks">
           <span className="eyebrow">In scope for evaluation</span>
           <ul>
@@ -147,6 +222,7 @@ export function OptimizationFocus({
             ))}
           </ul>
         </div>
+
         <a
           className="focus-source"
           href="https://docs.vllm.ai/en/latest/configuration/optimization/"
