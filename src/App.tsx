@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
@@ -11,22 +10,25 @@ import { SiteHeader } from "./components/SiteHeader";
 import { ContactDialog } from "./components/ContactDialog";
 import { CacheLab } from "./components/CacheLab";
 import { OptimizationFocus } from "./components/OptimizationFocus";
+import { ThreeRiverLandscape } from "./components/ThreeRiverLandscape";
+import { IsoquantEngineeringSection } from "./components/IsoquantEngineeringSection";
+import { ThreeDotMatrixWordmark } from "./components/ThreeDotMatrixWordmark";
 
 const ENGAGEMENT = [
   {
-    title: "Establish the baseline",
+    title: "Establish the baseline.",
     description:
       "Start with your models, hardware, request mix, and latency targets. Agree on the workload and the result that would make a change worthwhile.",
     output: "Workload profile and success criteria",
   },
   {
-    title: "Evaluate the changes",
+    title: "Evaluate the changes.",
     description:
       "Compare targeted optimizations against the baseline. Keep model quality, memory use, and performance under load in the same conversation.",
     output: "Matched evaluation and tradeoffs",
   },
   {
-    title: "Choose what to deploy",
+    title: "Choose what to deploy.",
     description:
       "Review the evidence with your engineering team. Decide which changes to adopt and how to integrate and monitor them in production.",
     output: "Integration and monitoring plan",
@@ -54,83 +56,72 @@ const QUESTIONS = [
 export default function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [contactTopic, setContactTopic] = useState("Inference optimization");
+  const [waterActive, setWaterActive] = useState(false);
+
   function openContact(topic = "Inference optimization") {
     setContactTopic(topic);
     dialogRef.current?.showModal();
   }
 
   return (
-    <div className="site" id="top">
+    <div
+      className={`site ${waterActive ? "site--water-active" : ""}`}
+      id="top"
+    >
       <a className="skip-link" href="#main-content">
-        Skip to main content
+        Skip to content
       </a>
       <SiteHeader onContact={() => openContact()} />
       <main id="main-content" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-title">
-          <div className="hero__copy">
-            <p className="eyebrow">
-              <span className="brand-dot" aria-hidden="true" /> Inference
-              optimization
-            </p>
-            <h1 id="hero-title">
-              More from
-              <br />
-              every GPU.
-            </h1>
-            <p className="hero__description">
-              DeepInference helps AI companies improve latency, memory use, and
-              serving capacity. Built around your models, your workload, and the
-              infrastructure you already run.
-            </p>
-            <div className="hero__actions">
-              <button
-                className="button button--primary"
-                onClick={() => openContact()}
-              >
-                Talk to the team <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-              <a className="text-link" href="#solutions">
-                Explore our work <ArrowDown size={16} aria-hidden="true" />
-              </a>
+          <ThreeRiverLandscape
+            onRippleEnergyChange={(_energy, active) => setWaterActive(active)}
+          />
+          <div className="hero__scrim" aria-hidden="true" />
+          <div className="hero__shell shell">
+            <div className="hero__copy">
+              <p className="eyebrow mono">00 / INFERENCE OPTIMIZATION</p>
+              <h1 id="hero-title">
+                Ultra-fast inference
+                <br />
+                optimized for your workload.
+              </h1>
+              <p className="hero__description">
+                DeepInference helps AI companies improve latency, memory use, and
+                serving capacity. Built around your models, your workload, and the
+                infrastructure you already run.
+              </p>
+              <div className="hero__actions">
+                <button
+                  className="button button--primary button--ripple-glow mono"
+                  onClick={() => openContact()}
+                  data-testid="hero-primary-cta"
+                >
+                  TALK TO US <ArrowRight size={14} aria-hidden="true" />
+                </button>
+                <a
+                  className="button button--secondary button--ripple-glow mono"
+                  href="#isoquant-engineering"
+                  data-testid="hero-secondary-cta"
+                >
+                  EXPLORE OUR WORK
+                </a>
+              </div>
+              <p className="hero__footnote mono">
+                LLM SERVING · GPU MEMORY · PERFORMANCE ENGINEERING
+              </p>
             </div>
-            <p className="hero__footnote mono">
-              LLM serving · GPU memory · Performance engineering
-            </p>
           </div>
-          <figure className="hero__landscape">
-            <img
-              src="./brand/mountain-valley.webp"
-              alt="Clouds settling between layers of forested mountain ridges"
-              width="1600"
-              height="1067"
-              fetchPriority="high"
-            />
-            <div className="landscape__frame" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-            <figcaption>
-              <span className="mono">DEEPINFERENCE</span>
-              <a
-                href="https://unsplash.com/photos/oYEGPZebzGw"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Photography by Roberto Shumski{" "}
-                <ArrowUpRight size={11} aria-hidden="true" />
-              </a>
-            </figcaption>
-          </figure>
         </section>
 
         <div className="audience-strip shell">
-          <span className="eyebrow">For teams building with AI</span>
+          <span className="eyebrow mono">FOR TEAMS BUILDING WITH AI</span>
           <span>Model builders</span>
           <span>AI platforms</span>
           <span>Enterprise AI</span>
         </div>
+
+        <IsoquantEngineeringSection onContact={openContact} />
 
         <section
           className="section shell expertise"
@@ -138,7 +129,7 @@ export default function App() {
           aria-labelledby="solutions-title"
         >
           <div className="section-heading">
-            <p className="eyebrow">Our focus</p>
+            <p className="eyebrow mono">01 / OUR FOCUS</p>
             <div className="section-heading__row">
               <h2 id="solutions-title">
                 Improve the way
@@ -162,7 +153,7 @@ export default function App() {
         >
           <div className="shell section">
             <div className="section-heading">
-              <p className="eyebrow">Working together</p>
+              <p className="eyebrow mono">02 / WORKING TOGETHER</p>
               <div className="section-heading__row">
                 <h2 id="approach-title">
                   Your workload.
@@ -178,13 +169,13 @@ export default function App() {
               {ENGAGEMENT.map((step, index) => (
                 <article className="engagement-step" key={step.title}>
                   <div className="engagement-step__index mono">
-                    <span>0{index + 1}</span>
-                    <ArrowRight size={18} aria-hidden="true" />
+                    <span>0{index + 1} / STEP</span>
+                    <ArrowRight size={16} aria-hidden="true" />
                   </div>
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                   <div className="engagement-step__output">
-                    <span className="eyebrow">What you get</span>
+                    <span className="eyebrow mono">DELIVERABLE</span>
                     <span>{step.output}</span>
                   </div>
                 </article>
@@ -195,7 +186,7 @@ export default function App() {
               onClick={() => openContact("A workload assessment")}
             >
               Discuss your deployment{" "}
-              <ArrowUpRight size={16} aria-hidden="true" />
+              <ArrowUpRight size={15} aria-hidden="true" />
             </button>
           </div>
         </section>
@@ -206,7 +197,7 @@ export default function App() {
           aria-labelledby="company-title"
         >
           <div className="company-heading">
-            <p className="eyebrow">The company</p>
+            <p className="eyebrow mono">03 / THE COMPANY</p>
             <Brand compact />
           </div>
           <div className="company-copy">
@@ -229,7 +220,7 @@ export default function App() {
               className="text-link"
               onClick={() => openContact("Working together")}
             >
-              Meet the team <ArrowUpRight size={16} aria-hidden="true" />
+              Meet the team <ArrowUpRight size={15} aria-hidden="true" />
             </button>
           </div>
         </section>
@@ -241,7 +232,7 @@ export default function App() {
         >
           <div className="shell section">
             <div className="section-heading section-heading--compact">
-              <p className="eyebrow">Resources</p>
+              <p className="eyebrow mono">04 / RESOURCES</p>
               <div className="section-heading__row">
                 <h2 id="resources-title">A closer look at inference.</h2>
                 <p>
@@ -253,16 +244,16 @@ export default function App() {
             <details className="resource-disclosure">
               <summary>
                 <span>
-                  <span className="eyebrow">Interactive tool</span>
+                  <span className="eyebrow mono">INTERACTIVE TOOL</span>
                   <span className="resource-title">
-                    KV cache memory calculator
+                    KV cache memory calculator.
                   </span>
                   <span className="resource-description">
                     Estimate memory from model geometry, context, and
                     concurrency.
                   </span>
                 </span>
-                <Plus size={22} aria-hidden="true" />
+                <Plus size={20} aria-hidden="true" />
               </summary>
               <div className="resource-disclosure__body">
                 <CacheLab />
@@ -271,15 +262,15 @@ export default function App() {
             <details className="resource-disclosure benchmark-reference">
               <summary>
                 <span>
-                  <span className="eyebrow">External benchmark · Isoquant</span>
+                  <span className="eyebrow mono">EXTERNAL BENCHMARK · ISOQUANT</span>
                   <span className="resource-title">
-                    GLM-5.3-Flash public API performance
+                    GLM-5.3-Flash public API performance.
                   </span>
                   <span className="resource-description">
                     Published provider figures, viewed 9 November 2026.
                   </span>
                 </span>
-                <Plus size={22} aria-hidden="true" />
+                <Plus size={20} aria-hidden="true" />
               </summary>
               <div className="benchmark-reference__body">
                 <p className="reference-source">
@@ -288,19 +279,19 @@ export default function App() {
                 </p>
                 <dl className="reference-metrics">
                   <div>
-                    <dt>Time to first token</dt>
+                    <dt className="mono">TIME TO FIRST TOKEN</dt>
                     <dd>
                       452 <span>ms</span>
                     </dd>
                   </div>
                   <div>
-                    <dt>End-to-end latency</dt>
+                    <dt className="mono">END-TO-END LATENCY</dt>
                     <dd>
                       2.3 <span>sec</span>
                     </dd>
                   </div>
                   <div>
-                    <dt>Output throughput</dt>
+                    <dt className="mono">OUTPUT THROUGHPUT</dt>
                     <dd>
                       158.9 <span>tok/s</span>
                     </dd>
@@ -323,10 +314,10 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span className="eyebrow">vLLM documentation</span>
+                <span className="eyebrow mono">VLLM DOCUMENTATION</span>
                 <span>
                   Optimization and tuning{" "}
-                  <ArrowUpRight size={17} aria-hidden="true" />
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 </span>
               </a>
               <a
@@ -334,10 +325,10 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span className="eyebrow">vLLM engineering</span>
+                <span className="eyebrow mono">VLLM ENGINEERING</span>
                 <span>
                   Inside an inference serving system{" "}
-                  <ArrowUpRight size={17} aria-hidden="true" />
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 </span>
               </a>
             </div>
@@ -349,7 +340,7 @@ export default function App() {
           aria-labelledby="faq-title"
         >
           <div>
-            <p className="eyebrow">Before we begin</p>
+            <p className="eyebrow mono">05 / BEFORE WE BEGIN</p>
             <h2 id="faq-title">A few details.</h2>
           </div>
           <div className="faq-list">
@@ -372,7 +363,7 @@ export default function App() {
         >
           <div className="shell contact-layout">
             <div>
-              <p className="eyebrow">Talk to DeepInference</p>
+              <p className="eyebrow mono">TALK TO DEEPINFERENCE</p>
               <h2 id="contact-title">
                 What are you
                 <br />
@@ -384,43 +375,63 @@ export default function App() {
               </p>
             </div>
             <button
-              className="button button--primary"
+              className="button button--primary button--ripple-glow mono"
               onClick={() => openContact()}
             >
-              Start a conversation <ArrowUpRight size={17} aria-hidden="true" />
+              START A CONVERSATION <ArrowRight size={14} aria-hidden="true" />
             </button>
           </div>
         </section>
       </main>
       <footer className="site-footer shell">
         <div className="footer__main">
-          <div>
+          <div className="footer__identity">
             <a href="#top" aria-label="DeepInference home">
               <Brand />
             </a>
-            <p>Inference optimization for AI teams.</p>
+            <p className="footer__tagline">Inference optimization for AI teams.</p>
+            <div className="status-badge" aria-label="System status">
+              <span className="status-badge__dot" aria-hidden="true" />
+              <span>All systems operational</span>
+            </div>
           </div>
           <nav aria-label="Footer navigation">
-            <a href="#solutions">Our focus</a>
-            <a href="#approach">How we work</a>
-            <a href="#company">Company</a>
-            <a
-              href="https://github.com/bruce12-glitch/DeepInference"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub <ArrowUpRight size={13} aria-hidden="true" />
-            </a>
-            <a href="mailto:iambruce0012@gmail.com">
-              Email us <ArrowUpRight size={13} aria-hidden="true" />
-            </a>
+            <div className="footer__col">
+              <span className="footer__col-label mono">EXPLORE</span>
+              <a href="#benchmarks">Performance</a>
+              <a href="#isoquant-engineering">Engineering</a>
+              <a href="#self-optimizing">Self-optimizing</a>
+              <a href="#solutions">Our focus</a>
+            </div>
+            <div className="footer__col">
+              <span className="footer__col-label mono">WORK WITH US</span>
+              <a href="#approach">How we work</a>
+              <a href="#company">Company</a>
+              <a href="#platform">KV cache calculator</a>
+            </div>
+            <div className="footer__col">
+              <span className="footer__col-label mono">CONNECT</span>
+              <a
+                href="https://github.com/bruce12-glitch/DeepInference"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub <ArrowUpRight size={13} aria-hidden="true" />
+              </a>
+              <a href="mailto:iambruce0012@gmail.com">
+                Email us <ArrowUpRight size={13} aria-hidden="true" />
+              </a>
+            </div>
           </nav>
         </div>
         <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} DeepInference</span>
-          <a href="#top">
-            Back to top <ArrowUpRight size={13} aria-hidden="true" />
+          <span>© {new Date().getFullYear()} DeepInference · Built for production inference.</span>
+          <a href="#top" className="mono">
+            BACK TO TOP <ArrowUpRight size={12} aria-hidden="true" />
           </a>
+        </div>
+        <div className="footer__wordmark" aria-label="DeepInference dot-matrix wordmark">
+          <ThreeDotMatrixWordmark />
         </div>
       </footer>
       <ContactDialog dialogRef={dialogRef} topic={contactTopic} />
