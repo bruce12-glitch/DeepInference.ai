@@ -1,436 +1,324 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 // =========================================================================
-// 1. EXACT 5x7 DOT-MATRIX FONT DEFINITION ("deep inference")
+// CONFIGURATION (Match isoquant micro-dot density & inference wave timing)
 // =========================================================================
-const GLYPHS: Record<string, string[]> = {
-  d: ["....#", "....#", ".####", "#...#", "#...#", "#...#", ".####"],
-  e: [".....", ".....", ".###.", "#...#", "#####", "#....", ".####"],
-  p: [".....", ".....", "####.", "#...#", "####.", "#....", "#...."],
-  i: ["..#..", ".....", ".##..", "..#..", "..#..", "..#..", ".###."],
-  n: [".....", ".....", "####.", "#...#", "#...#", "#...#", "#...#"],
-  f: ["..##.", ".#...", "####.", ".#...", ".#...", ".#...", ".#..."],
-  r: [".....", ".....", "####.", "#...#", "#....", "#....", "#...."],
-  c: [".....", ".....", ".####", "#....", "#....", "#....", ".####"],
+const CONFIG = {
+  text: "deepinference", // High-density micro-dot wordmark
+  gridStepPx: 6, // Sampling pitch in offscreen canvas pixels (gives 4-5 dots per stem)
+  fontSizePx: 230, // Base rasterization font size
+  dotSpacingWorld: 0.22, // 3D world spacing between micro-dot centers
+  dotRadiusFill: 0.74, // Ratio of dot diameter to grid spacing (leaves crisp dark gap)
+  waveCycleSeconds: 3.4, // Duration of one left-to-right inference sweep
+  waveLeadSigma: 0.028, // Sharpness of the leading wavefront edge
+  waveTailDecay: 0.15, // Length of the trailing exponential decay tail
 };
 
-const TEXT_SEQUENCE = "deep inference";
+// =========================================================================
+// 1. RASTERIZE & SUPER-SAMPLE TYPOGRAPHY INTO HIGH-DENSITY MICRO-DOT GRID
+// =========================================================================
+function buildMicroDotGeometry(word: string) {
+  const offCanvas = document.createElement("canvas");
+  const ctx = offCanvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) {
+    return {
+      geometry: new THREE.BufferGeometry(),
+      worldWidth: 20,
+      worldHeight: 5,
+    };
+  }
 
-interface ParticleData {
-  homeX: number;
-  homeY: number;
-  homeZ: number;
-  x: number;
-  y: number;
-  z: number;
-  vx: number;
-  vy: number;
-  vz: number;
-  baseLum: number;
-  normalizedX: number;
-  charIdx: number;
-  row: number;
-  col: number;
-  isGhost: number;
-  phase: number;
+  const fontSpec = `600 ${CONFIG.fontSizePx}px "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
+  ctx.font = fontSpec;
+
+  // Measure text bounds
+  const metrics = ctx.measureText(word);
+  const padPx = CONFIG.gridStepPx * 4;
+  const widthPx = Math.ceil(metrics.width + padPx * 2);
+  const heightPx = Math.ceil(CONFIG.fontSizePx * 1.32);
+
+  offCanvas.width = widthPx;
+  offCanvas.height = heightPx;
+
+  // Draw crisp white glyph mask on black offscreen buffer
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, widthPx, heightPx);
+
+  ctx.font = fontSpec;
+  ctx.fillStyle = "#ffffff";
+  ctx.textBaseline = "middle";
+  if ("letterSpacing" in ctx) {
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "-4px";
+  }
+  ctx.fillText(word, padPx, heightPx * 0.52);
+
+  const imgData = ctx.getImageData(0, 0, widthPx, heightPx).data;
+  const step = CONFIG.gridStepPx;
+  const cols = Math.floor(widthPx / step);
+  const rows = Math.floor(heightPx / step);
+
+  // First pass: collect active micro-dots and find tight horizontal bounds
+  const rawDots: { c: number; r: number; coverage: number }[] = [];
+  let minCol = Infinity;
+  let maxCol = -Infinity;
+  let minRow = Infinity;
+  let maxRow = -Infinity;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      // Super-sample the step x step pixel block for smooth edge coverage
+      let sum = 0;
+      const startX = c * step;
+      const startY = r * step;
+
+      for (let sy = 0; sy < step; sy++) {
+        const py = startY + sy;
+        const rowOffset = py * widthPx;
+        for (let sx = 0; sx < step; sx++) {
+          const px = startX + sx;
+          sum += imgData[(rowOffset + px) * 4];
+        }
+      }
+
+      const coverage = sum / (step * step * 255);
+
+      // Discard empty background cells — zero background dots
+      if (coverage > 0.16) {
+        if (c < minCol) minCol = c;
+        if (c > maxCol) maxCol = c;
+        if (r < minRow) minRow = r;
+        if (r > maxRow) maxRow = r;
+
+        rawDots.push({
+          c,
+          r,
+          coverage: THREE.MathUtils.smoothstep(coverage, 0.14, 0.62),
+        });
+      }
+    }
+  }
+
+  const spanCols = Math.max(1, maxCol - minCol);
+  const centerCol = (minCol + maxCol) * 0.5;
+  const centerRow = (minRow + maxRow) * 0.5;
+
+  const count = rawDots.length;
+  const positions = new Float32Array(count * 3);
+  const aNormX = new Float32Array(count);
+  const aCoverage = new Float32Array(count);
+
+  for (let i = 0; i < count; i++) {
+    const d = rawDots[i];
+    positions[i * 3] = (d.c - centerCol) * CONFIG.dotSpacingWorld;
+    positions[i * 3 + 1] = -(d.r - centerRow) * CONFIG.dotSpacingWorld;
+    positions[i * 3 + 2] = 0.0;
+
+    aNormX[i] = (d.c - minCol) / spanCols;
+    aCoverage[i] = d.coverage;
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("aNormX", new THREE.BufferAttribute(aNormX, 1));
+  geometry.setAttribute("aCoverage", new THREE.BufferAttribute(aCoverage, 1));
+
+  return {
+    geometry,
+    worldWidth: (spanCols + 6) * CONFIG.dotSpacingWorld,
+    worldHeight: (maxRow - minRow + 6) * CONFIG.dotSpacingWorld,
+  };
 }
 
 export function ThreeDotMatrixWordmark() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [activeMode, setActiveMode] = useState<number>(0);
-  const modeRef = useRef<number>(0);
-  modeRef.current = activeMode;
-
-  const replayRef = useRef<(() => void) | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const container = containerRef.current;
+    const container = stageRef.current;
     if (!container) return;
 
     let disposed = false;
     let rafId = 0;
 
-    // Scene, Camera & Renderer setup
     const scene = new THREE.Scene();
-    const initW = Math.max(container.clientWidth, 320);
-    const initH = Math.max(container.clientHeight, 220);
-
-    const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.1, 1000);
-    camera.position.set(0, 0, 46);
+    const camera = new THREE.OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
+    camera.position.set(0, 0, 10);
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: true,
+        alpha: false,
         powerPreference: "high-performance",
       });
     } catch {
       return;
     }
 
-    renderer.setSize(initW, initH);
+    renderer.setClearColor(0x111111, 1.0);
+    renderer.setSize(
+      Math.max(1, container.clientWidth),
+      Math.max(1, container.clientHeight),
+    );
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
-    // Build foreground logo & ambient ghost matrix
-    const dotPitch = 0.48;
-    const charCols = 5;
-    const charRows = 7;
-    const charGap = 1.6;
-    const wordSpaceCols = 1.2;
-
-    let totalCols = 0;
-    for (let i = 0; i < TEXT_SEQUENCE.length; i++) {
-      const ch = TEXT_SEQUENCE[i];
-      if (ch === " ") {
-        totalCols += wordSpaceCols;
-      } else {
-        totalCols += charCols + (i < TEXT_SEQUENCE.length - 1 ? charGap : 0);
-      }
-    }
-
-    const startX = -(totalCols * dotPitch) / 2;
-    const startY = ((charRows - 1) * dotPitch) / 2;
-
-    const particles: ParticleData[] = [];
-
-    let cursorCol = 0;
-    let charIndexCounter = 0;
-
-    for (let i = 0; i < TEXT_SEQUENCE.length; i++) {
-      const ch = TEXT_SEQUENCE[i];
-      if (ch === " ") {
-        cursorCol += wordSpaceCols;
-        continue;
-      }
-
-      const bitmap = GLYPHS[ch];
-      if (!bitmap) continue;
-
-      for (let r = 0; r < charRows; r++) {
-        for (let c = 0; c < charCols; c++) {
-          if (bitmap[r][c] === "#") {
-            const colPos = cursorCol + c;
-            const x = startX + colPos * dotPitch;
-            const y = startY - r * dotPitch;
-            const normalizedX = colPos / totalCols;
-
-            // Bright off-white on left -> muted grey on right
-            const baseLum = THREE.MathUtils.lerp(
-              0.93,
-              0.36,
-              Math.pow(normalizedX, 0.92),
-            );
-
-            particles.push({
-              homeX: x,
-              homeY: y,
-              homeZ: 0,
-              x: x + (Math.random() - 0.5) * 18,
-              y: y + (Math.random() - 0.5) * 12,
-              z: (Math.random() - 0.5) * 28,
-              vx: 0,
-              vy: 0,
-              vz: 0,
-              baseLum,
-              normalizedX,
-              charIdx: charIndexCounter,
-              row: r,
-              col: c,
-              isGhost: 0.0,
-              phase: Math.random() * Math.PI * 2,
-            });
-          }
-        }
-      }
-      cursorCol += charCols + charGap;
-      charIndexCounter++;
-    }
-
-    // Subtle background matrix lattice around the text
-    const padCols = 8;
-    const padRows = 5;
-    const gridTotalCols = Math.ceil(totalCols) + padCols * 2;
-    const gridTotalRows = charRows + padRows * 2;
-    const gridStartX = -(gridTotalCols * dotPitch) / 2;
-    const gridStartY = ((gridTotalRows - 1) * dotPitch) / 2;
-
-    for (let r = 0; r < gridTotalRows; r += 2) {
-      for (let c = 0; c < gridTotalCols; c += 2) {
-        const gx = gridStartX + c * dotPitch;
-        const gy = gridStartY - r * dotPitch;
-        particles.push({
-          homeX: gx,
-          homeY: gy,
-          homeZ: -2.2,
-          x: gx,
-          y: gy,
-          z: -2.2,
-          vx: 0,
-          vy: 0,
-          vz: 0,
-          baseLum: 0.07,
-          normalizedX: c / gridTotalCols,
-          charIdx: -1,
-          row: r,
-          col: c,
-          isGhost: 1.0,
-          phase: Math.random() * Math.PI * 2,
-        });
-      }
-    }
-
-    // BufferGeometry & Custom GLSL ShaderMaterial
-    const count = particles.length;
-    const geometry = new THREE.BufferGeometry();
-
-    const positions = new Float32Array(count * 3);
-    const aBaseLum = new Float32Array(count);
-    const aNormX = new Float32Array(count);
-    const aIsGhost = new Float32Array(count);
-    const aEnergy = new Float32Array(count);
-
-    for (let i = 0; i < count; i++) {
-      const p = particles[i];
-      positions[i * 3] = p.x;
-      positions[i * 3 + 1] = p.y;
-      positions[i * 3 + 2] = p.z;
-      aBaseLum[i] = p.baseLum;
-      aNormX[i] = p.normalizedX;
-      aIsGhost[i] = p.isGhost;
-      aEnergy[i] = 0.0;
-    }
-
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("aBaseLum", new THREE.BufferAttribute(aBaseLum, 1));
-    geometry.setAttribute("aNormX", new THREE.BufferAttribute(aNormX, 1));
-    geometry.setAttribute("aIsGhost", new THREE.BufferAttribute(aIsGhost, 1));
-    geometry.setAttribute("aEnergy", new THREE.BufferAttribute(aEnergy, 1));
-
+    // =========================================================================
+    // 2. PURE GPU INFERENCE WAVE SHADER (NO EXTRA ANIMATIONS)
+    // =========================================================================
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
       uniforms: {
-        uPixelRatio: { value: renderer.getPixelRatio() },
-        uBaseSize: { value: 13.5 },
+        uWaveHead: { value: -0.25 },
+        uPointSizePx: { value: 6.0 },
+        uLeadSigma: { value: CONFIG.waveLeadSigma },
+        uTailDecay: { value: CONFIG.waveTailDecay },
       },
       vertexShader: /* glsl */ `
-        attribute float aBaseLum;
         attribute float aNormX;
-        attribute float aIsGhost;
-        attribute float aEnergy;
+        attribute float aCoverage;
 
-        uniform float uPixelRatio;
-        uniform float uBaseSize;
+        uniform float uWaveHead;
+        uniform float uPointSizePx;
+        uniform float uLeadSigma;
+        uniform float uTailDecay;
 
         varying float vLum;
-        varying float vEnergy;
-        varying float vIsGhost;
+        varying float vCoverage;
+        varying float vWave;
 
         void main() {
-          vLum = aBaseLum;
-          vEnergy = aEnergy;
-          vIsGhost = aIsGhost;
+          vCoverage = aCoverage;
 
-          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-          gl_Position = projectionMatrix * mvPosition;
+          // Asymmetric Inference Wave: sharp forward activation + smooth exponential decay
+          float delta = aNormX - uWaveHead;
+          float lead = exp(-(delta * delta) / (2.0 * uLeadSigma * uLeadSigma));
+          float tail = exp(delta / uTailDecay);
+          float wave = (delta >= 0.0) ? lead : tail;
+          vWave = wave;
 
-          float sizeMult = aIsGhost > 0.5 ? 0.42 : (1.0 + aEnergy * 0.48);
-          gl_PointSize = uBaseSize * sizeMult * uPixelRatio * (42.0 / -mvPosition.z);
+          // Exact isoquant left-to-right resting luminance falloff (0.88 left -> 0.22 right)
+          float baseGradient = mix(0.88, 0.22, pow(aNormX, 0.86));
+
+          // Surge cleanly to 1.0 peak white as the inference wave traverses the column
+          vLum = mix(baseGradient, 1.0, wave * 0.94);
+
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+
+          // Crisp circular micro-dot sizing with subtle 12% pulse on wavefront
+          float edgeScale = mix(0.78, 1.0, aCoverage);
+          float waveScale = 1.0 + wave * 0.12;
+          gl_PointSize = uPointSizePx * edgeScale * waveScale;
         }
       `,
       fragmentShader: /* glsl */ `
         varying float vLum;
-        varying float vEnergy;
-        varying float vIsGhost;
+        varying float vCoverage;
+        varying float vWave;
 
         void main() {
-          vec2 uv = gl_PointCoord - vec2(0.5);
-          float dist = length(uv);
-          if (dist > 0.5) discard;
+          vec2 uv = (gl_PointCoord - vec2(0.5)) * 2.0;
+          float r = length(uv);
+          if (r > 1.0) discard;
 
-          float core = 1.0 - smoothstep(0.28, 0.36, dist);
-          float halo = (1.0 - smoothstep(0.15, 0.5, dist)) * vEnergy * 0.55;
+          // Anti-aliased circular micro-dot disc
+          float circleMask = 1.0 - smoothstep(0.78, 1.0, r);
 
-          vec3 baseColor = vec3(vLum, vLum, vLum * 0.97);
-          vec3 pulseColor = vec3(1.0, 1.0, 1.0);
-          vec3 finalColor = mix(baseColor, pulseColor, clamp(vEnergy * 0.85, 0.0, 1.0));
+          // Subtle cool-neutral tint matching isoquant reference (#e0e2e0 -> #383b39)
+          vec3 restTint = vec3(0.97, 1.0, 0.98);
+          vec3 peakTint = vec3(1.0, 1.0, 1.0);
+          vec3 tint = mix(restTint, peakTint, vWave);
 
-          float alpha = (core + halo) * (vIsGhost > 0.5 ? vLum : clamp(vLum + vEnergy * 0.5, 0.0, 1.0));
-          gl_FragColor = vec4(finalColor, alpha);
+          vec3 finalColor = tint * vLum;
+          float finalAlpha = circleMask * vCoverage;
+
+          gl_FragColor = vec4(finalColor, finalAlpha);
         }
       `,
     });
 
-    const pointCloud = new THREE.Points(geometry, material);
-    scene.add(pointCloud);
+    let pointsMesh: THREE.Points | null = null;
+    let builtGeometry: THREE.BufferGeometry | null = null;
+    let logoMetrics = { worldWidth: 20, worldHeight: 5 };
 
-    // Interaction (Raycast cursor + Tilt parallax)
-    const mouseNDC = new THREE.Vector2(9999, 9999);
-    const cursorWorld = new THREE.Vector3(9999, 9999, 0);
-    const targetRotation = new THREE.Vector2(0, 0);
-    const raycaster = new THREE.Raycaster();
-    const interactionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-
-    let bootTime = performance.now();
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-      raycaster.setFromCamera(mouseNDC, camera);
-      raycaster.ray.intersectPlane(interactionPlane, cursorWorld);
-
-      targetRotation.x = -mouseNDC.y * 0.12;
-      targetRotation.y = mouseNDC.x * 0.16;
-    };
-
-    const onPointerLeave = () => {
-      cursorWorld.set(9999, 9999, 0);
-      targetRotation.set(0, 0);
-    };
-
-    container.addEventListener("pointermove", onPointerMove);
-    container.addEventListener("pointerleave", onPointerLeave);
-
-    replayRef.current = () => {
-      bootTime = performance.now();
-      for (let i = 0; i < count; i++) {
-        const p = particles[i];
-        if (p.isGhost < 0.5) {
-          p.x = p.homeX + (Math.random() - 0.5) * 16;
-          p.y = p.homeY + (Math.random() - 0.5) * 10;
-          p.z = (Math.random() - 0.5) * 30;
-        }
-      }
-    };
-
+    // =========================================================================
+    // 3. RESPONSIVE ORTHOGRAPHIC FRAMING & PIXEL-EXACT DOT SCALING
+    // =========================================================================
     const handleResize = () => {
-      if (!container) return;
-      const width = Math.max(container.clientWidth, 320);
-      const height = Math.max(container.clientHeight, 220);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-      material.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+      if (disposed || !container) return;
+      const w = Math.max(1, container.clientWidth);
+      const h = Math.max(1, container.clientHeight);
+      const aspect = w / h;
 
-      const logoWorldWidth = totalCols * dotPitch + 6.0;
-      const vFOV = THREE.MathUtils.degToRad(camera.fov);
-      const requiredZ = logoWorldWidth / camera.aspect / (2 * Math.tan(vFOV / 2));
-      camera.position.z = Math.max(28, requiredZ);
+      renderer.setSize(w, h);
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(pr);
+
+      // Fit wordmark width with comfortable dark margin
+      const targetWidth = logoMetrics.worldWidth * 1.12;
+      let frustumWidth = targetWidth;
+      let frustumHeight = frustumWidth / aspect;
+
+      if (frustumHeight < logoMetrics.worldHeight * 1.45) {
+        frustumHeight = logoMetrics.worldHeight * 1.45;
+        frustumWidth = frustumHeight * aspect;
+      }
+
+      camera.left = -frustumWidth / 2;
+      camera.right = frustumWidth / 2;
+      camera.top = frustumHeight / 2;
+      camera.bottom = -frustumHeight / 2;
+      camera.updateProjectionMatrix();
+
+      // Compute exact screen-space pixel diameter for each micro-dot
+      const pixelsPerWorldUnit = (w * pr) / frustumWidth;
+      material.uniforms.uPointSizePx.value =
+        CONFIG.dotSpacingWorld * pixelsPerWorldUnit * CONFIG.dotRadiusFill;
     };
+
+    const initMesh = () => {
+      if (disposed) return;
+      const built = buildMicroDotGeometry(CONFIG.text);
+      builtGeometry = built.geometry;
+      logoMetrics = built;
+      pointsMesh = new THREE.Points(built.geometry, material);
+      scene.add(pointsMesh);
+      handleResize();
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(initMesh).catch(initMesh);
+    } else {
+      initMesh();
+    }
 
     const ro = new ResizeObserver(handleResize);
     ro.observe(container);
-    handleResize();
 
+    // Pause animation loop when off-screen
     let visible = true;
     const io = new IntersectionObserver((entries) => {
       visible = entries[0]?.isIntersecting ?? true;
     });
     io.observe(container);
 
-    const clock = new THREE.Clock();
+    // =========================================================================
+    // 4. CONTINUOUS LEFT-TO-RIGHT INFERENCE WAVE LOOP
+    // =========================================================================
+    const startTime = performance.now();
 
-    const animate = () => {
+    const animate = (now: number) => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
       if (!visible || document.hidden) return;
 
-      const elapsed = clock.getElapsedTime();
-      const sinceBoot = (performance.now() - bootTime) * 0.001;
-      const currentMode = modeRef.current;
+      const elapsed = (now - startTime) * 0.001;
+      const phase = (elapsed % CONFIG.waveCycleSeconds) / CONFIG.waveCycleSeconds;
 
-      const posAttr = geometry.attributes.position as THREE.BufferAttribute;
-      const energyAttr = geometry.attributes.aEnergy as THREE.BufferAttribute;
-
-      // Left-to-right scanning wave position (-0.25 to 1.35)
-      const waveHead = ((elapsed * 0.38) % 1.6) - 0.25;
-
-      for (let i = 0; i < count; i++) {
-        const p = particles[i];
-
-        let targetX = p.homeX;
-        let targetY = p.homeY;
-        let targetZ = p.homeZ;
-        let energy = 0.0;
-
-        if (p.isGhost < 0.5) {
-          // Mode 0: Left-to-Right Inference Activation Wave
-          if (currentMode === 0) {
-            const distFromWave = Math.abs(p.normalizedX - waveHead);
-            const wavePulse = Math.max(0.0, 1.0 - distFromWave * 5.5);
-            const smoothWave = wavePulse * wavePulse * (3.0 - 2.0 * wavePulse);
-            targetZ +=
-              smoothWave * 1.35 + Math.sin(elapsed * 2.2 + p.homeX * 0.5) * 0.15;
-            energy = smoothWave * 0.95;
-          }
-          // Mode 1: 3D Radial Synaptic Ripple
-          else if (currentMode === 1) {
-            const radialDist = Math.hypot(p.homeX * 0.6, p.homeY);
-            const ripple = Math.sin(radialDist * 1.4 - elapsed * 3.6);
-            targetZ += ripple * 0.85;
-            energy = Math.max(0.0, ripple) * 0.75;
-          }
-          // Mode 2: Stepped Character-by-Character Token Decode
-          else if (currentMode === 2) {
-            const activeChar = Math.floor((elapsed * 4.5) % 16);
-            const charDiff = Math.abs(p.charIdx - activeChar);
-            const tokenGlow =
-              charDiff === 0 ? 1.0 : charDiff === 1 ? 0.35 : 0.0;
-            targetZ += tokenGlow * 1.4;
-            energy = tokenGlow;
-          }
-        } else {
-          // Subtle ambient wave on background lattice
-          const distFromWave = Math.abs(p.normalizedX - waveHead);
-          energy = Math.max(0.0, 1.0 - distFromWave * 6.0) * 0.25;
-        }
-
-        // Cursor 3D magnetic repulsion & spotlight
-        const dx = p.x - cursorWorld.x;
-        const dy = p.y - cursorWorld.y;
-        const distSq = dx * dx + dy * dy;
-        const influenceRadius = p.isGhost > 0.5 ? 3.5 : 4.2;
-
-        if (distSq < influenceRadius * influenceRadius) {
-          const dist = Math.sqrt(distSq) + 0.001;
-          const force = Math.pow(1.0 - dist / influenceRadius, 2.0);
-          targetX += (dx / dist) * force * 0.85;
-          targetY += (dy / dist) * force * 0.85;
-          targetZ += force * 2.4;
-          energy = Math.min(1.0, energy + force * 0.9);
-        }
-
-        // Staggered boot convergence stiffness
-        const charDelay = Math.max(0, p.charIdx) * 0.045;
-        const stiffness = sinceBoot > charDelay ? 0.11 : 0.015;
-        const damping = 0.8;
-
-        // Hooke's law spring integration
-        p.vx = (p.vx + (targetX - p.x) * stiffness) * damping;
-        p.vy = (p.vy + (targetY - p.y) * stiffness) * damping;
-        p.vz = (p.vz + (targetZ - p.z) * stiffness) * damping;
-
-        p.x += p.vx;
-        p.y += p.vy;
-        p.z += p.vz;
-
-        posAttr.setXYZ(i, p.x, p.y, p.z);
-        energyAttr.setX(i, energy);
-      }
-
-      posAttr.needsUpdate = true;
-      energyAttr.needsUpdate = true;
-
-      // Smooth 3D tilt parallax following pointer
-      pointCloud.rotation.x += (targetRotation.x - pointCloud.rotation.x) * 0.06;
-      pointCloud.rotation.y += (targetRotation.y - pointCloud.rotation.y) * 0.06;
+      // Sweep wave head smoothly from -0.25 (left of 'd') to 1.35 (right of 'e')
+      material.uniforms.uWaveHead.value = THREE.MathUtils.lerp(-0.25, 1.35, phase);
 
       renderer.render(scene, camera);
     };
@@ -442,56 +330,23 @@ export function ThreeDotMatrixWordmark() {
       cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
-      container.removeEventListener("pointermove", onPointerMove);
-      container.removeEventListener("pointerleave", onPointerLeave);
-      geometry.dispose();
+      if (pointsMesh) {
+        scene.remove(pointsMesh);
+      }
+      builtGeometry?.dispose();
       material.dispose();
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
     };
   }, []);
 
   return (
     <div
-      id="deep-inference-stage"
-      ref={containerRef}
-      className="deep-inference-stage"
+      ref={stageRef}
+      id="logo-stage"
+      className="deep-inference-logo-stage"
+      data-testid="three-dot-matrix-wordmark"
       role="img"
-      aria-label="deep inference interactive Three.js dot-matrix wordmark"
-      data-testid="dot-matrix-wordmark"
-    >
-      <div className="deep-inference-controls mono" role="toolbar" aria-label="Wordmark animation modes">
-        <button
-          type="button"
-          className={`deep-inference-mode-btn ${activeMode === 0 ? "active" : ""}`}
-          onClick={() => setActiveMode(0)}
-        >
-          INFERENCE WAVE
-        </button>
-        <button
-          type="button"
-          className={`deep-inference-mode-btn ${activeMode === 1 ? "active" : ""}`}
-          onClick={() => setActiveMode(1)}
-        >
-          3D SYNAPTIC RIPPLE
-        </button>
-        <button
-          type="button"
-          className={`deep-inference-mode-btn ${activeMode === 2 ? "active" : ""}`}
-          onClick={() => setActiveMode(2)}
-        >
-          TOKEN DECODE
-        </button>
-        <button
-          type="button"
-          className="deep-inference-mode-btn"
-          onClick={() => replayRef.current?.()}
-        >
-          RE-ASSEMBLE
-        </button>
-      </div>
-    </div>
+      aria-label="deepinference high-density micro-dot inference wave wordmark"
+    />
   );
 }
