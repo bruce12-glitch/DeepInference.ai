@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Brand } from "./Brand";
 const NAV_ITEMS = [
-  { label: "Solutions", href: "#solutions" },
+  { label: "Our focus", href: "#solutions" },
   { label: "How we work", href: "#approach" },
   { label: "Company", href: "#company" },
   { label: "Resources", href: "#platform" },
