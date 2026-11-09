@@ -356,37 +356,10 @@ export default function App() {
           </div>
         </section>
 
-        <section
-          className="contact-section"
-          id="contact"
-          aria-labelledby="contact-title"
-        >
-          <div className="shell contact-layout">
-            <div>
-              <p className="eyebrow mono">TALK TO DEEPINFERENCE</p>
-              <h2 id="contact-title">
-                What are you
-                <br />
-                running into?
-              </h2>
-              <p>
-                Bring your model, your workload, and the constraint you want to
-                change.
-              </p>
-            </div>
-            <button
-              className="button button--primary button--ripple-glow mono"
-              onClick={() => openContact()}
-            >
-              START A CONVERSATION <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </div>
-        </section>
-
-        {/* Closing Atmospheric River Banner: "Faster inference. Better economics." */}
+        {/* Closing Full-Bleed Atmospheric River Section: "Faster inference. Better economics." */}
         <section
           className="economics-banner"
-          id="faster-inference"
+          id="contact"
           aria-labelledby="economics-banner-title"
           data-testid="economics-banner"
         >
@@ -398,22 +371,21 @@ export default function App() {
             />
             <div className="economics-banner__rain" />
             <div className="economics-banner__water-shimmer" />
-            {/* Isoquant Split-Monolith Architectural Sculpture & Reflection */}
-            <div className="economics-banner__monolith-wrap">
-              <div className="economics-banner__monolith">
-                <div className="economics-banner__monolith-light" />
-                <div className="economics-banner__monolith-dark" />
-              </div>
-              <div className="economics-banner__monolith-island" />
-              <div className="economics-banner__monolith-reflection" />
-            </div>
             <div className="economics-banner__vignette" />
           </div>
 
-          <div className="shell economics-banner__content">
+          <div className="shell economics-banner__content" id="faster-inference">
+            <p className="eyebrow mono economics-banner__eyebrow">
+              06 / PRODUCTION DEPLOYMENT
+            </p>
             <h2 id="economics-banner-title">
               Faster inference. Better economics.
             </h2>
+            <p className="economics-banner__desc">
+              Run open and custom models at the lowest latency and unit cost.
+              Deploy with drop-in APIs, dedicated GPU capacity, and kernel-level
+              optimizations engineered for your exact production traffic.
+            </p>
             <div className="economics-banner__actions">
               <button
                 type="button"
@@ -423,6 +395,40 @@ export default function App() {
               >
                 GET API KEY <ArrowRight size={14} aria-hidden="true" />
               </button>
+              <button
+                type="button"
+                className="button button--secondary button--ripple-glow mono"
+                onClick={() => openContact("Production workload review")}
+              >
+                TALK TO US
+              </button>
+            </div>
+
+            <div className="economics-banner__specs">
+              <div className="economics-spec">
+                <span className="economics-spec__code mono">01 / DROP-IN API</span>
+                <strong>Zero-rewrite integration</strong>
+                <p>
+                  OpenAI-compatible REST &amp; streaming endpoints that plug
+                  directly into your existing serving stack.
+                </p>
+              </div>
+              <div className="economics-spec">
+                <span className="economics-spec__code mono">02 / INFRASTRUCTURE</span>
+                <strong>Dedicated or VPC deployment</strong>
+                <p>
+                  Run on your own H100/B200 clusters, private cloud, or our
+                  low-latency managed endpoints.
+                </p>
+              </div>
+              <div className="economics-spec">
+                <span className="economics-spec__code mono">03 / VERIFIED GAINS</span>
+                <strong>Matched benchmark guarantees</strong>
+                <p>
+                  Measured TTFT, inter-token latency, and output quality
+                  verified on your workload before cutover.
+                </p>
+              </div>
             </div>
           </div>
         </section>
