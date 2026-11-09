@@ -1,5 +1,7 @@
 # DeepInference
 
+**Make every GPU count.**
+
 Inference optimization for AI companies, model builders, and infrastructure teams.
 
 [Open the DeepInference website](https://deepinference-inference.coolgoose68.chatgpt.site) — private preview, ChatGPT sign-in required.
