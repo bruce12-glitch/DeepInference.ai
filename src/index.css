@@ -74,8 +74,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
   background: var(--canvas);
-  /* Minimalistic tech-domain precision reticle cursor */
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='2' fill='%23f0f3ef'/%3E%3Cpath d='M12 4v4M12 16v4M4 12h4M16 12h4' stroke='%23f0f3ef' stroke-width='1.1' stroke-opacity='0.65'/%3E%3C/svg%3E") 12 12, crosshair;
+  /* Sleek minimalist geometric dark-mode arrow cursor */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3.5 2.5L17.5 10.2L10.6 11.9L7.8 18.5L3.5 2.5Z' fill='%23101211' stroke='%23f0f3ef' stroke-width='1.35' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, default;
 }
 
 body {
@@ -109,8 +109,8 @@ button,
 a,
 summary,
 [role="button"] {
-  /* Minimalistic tech-domain corner-bracket interactive cursor */
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='10.5' y='10.5' width='3' height='3' fill='%23ffffff'/%3E%3Cpath d='M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4' fill='none' stroke='%23ffffff' stroke-width='1.35'/%3E%3C/svg%3E") 12 12, pointer;
+  /* Smooth minimalistic circular halo-dot interactive cursor */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='rgba(240,243,239,0.08)' stroke='%23f0f3ef' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
 button {
@@ -1742,21 +1742,21 @@ em {
    ============================================================================ */
 
 .footer__wordmark {
-  margin-top: clamp(44px, 6vw, 76px);
-  padding-top: clamp(24px, 3.5vw, 40px);
-  border-top: 1px solid var(--border-hairline);
+  margin-top: clamp(32px, 4.5vw, 56px);
+  padding-top: 0;
+  border: 0;
 }
 
 #logo-stage,
 .deep-inference-logo-stage {
   position: relative;
   width: 100%;
-  height: clamp(210px, 27vw, 330px);
+  height: clamp(190px, 24vw, 290px);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #111111;
-  border: 1px solid var(--border-hairline);
+  background: transparent;
+  border: 0;
   overflow: hidden;
 }
 
@@ -2531,41 +2531,31 @@ em {
 .economics-banner {
   position: relative;
   width: 100%;
-  min-height: clamp(460px, 54vw, 640px);
+  min-height: clamp(560px, 62vw, 760px);
   display: flex;
   align-items: center;
-  background: #101211;
+  background: var(--canvas);
   overflow: hidden;
-  border-bottom: 1px solid var(--border-hairline);
+  border: 0;
 }
 
 .economics-banner__media {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   overflow: hidden;
 }
 
 .economics-banner__img {
   position: absolute;
-  top: -12%;
-  right: 0;
-  width: 82%;
-  height: 124%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: center 54%;
-  filter: saturate(0.28) brightness(0.68) contrast(1.12);
-  transform: scale(1.03);
-  animation: economicsMistDrift 18s ease-in-out infinite alternate;
-}
-
-@keyframes economicsMistDrift {
-  0% {
-    transform: scale(1.03) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale(1.06) translate3d(-1.2%, -0.8%, 0);
-  }
+  object-position: center 56%;
+  filter: saturate(0.42) brightness(0.94) contrast(1.06);
 }
 
 /* Subtle diagonal rain streaks over the river canyon */
@@ -2576,12 +2566,12 @@ em {
     102deg,
     transparent 0px,
     transparent 38px,
-    rgba(220, 232, 226, 0.045) 38px,
-    rgba(220, 232, 226, 0.045) 39px
+    rgba(220, 232, 226, 0.05) 38px,
+    rgba(220, 232, 226, 0.05) 39px
   );
   background-size: 220px 220px;
   animation: economicsRainFall 1.8s linear infinite;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 @keyframes economicsRainFall {
@@ -2596,149 +2586,125 @@ em {
 /* Subtle horizontal water surface shimmer in the lower half */
 .economics-banner__water-shimmer {
   position: absolute;
-  left: 30%;
+  left: 0;
   right: 0;
   bottom: 0;
-  height: 46%;
+  height: 52%;
   background: radial-gradient(
-    ellipse 60% 45% at 68% 58%,
-    rgba(215, 228, 222, 0.08),
-    transparent 70%
+    ellipse 70% 48% at 58% 62%,
+    rgba(225, 236, 230, 0.11),
+    transparent 72%
   );
   animation: economicsWaterPulse 5.2s ease-in-out infinite alternate;
 }
 
 @keyframes economicsWaterPulse {
   0% {
-    opacity: 0.45;
-    transform: scaleX(0.96);
+    opacity: 0.5;
+    transform: scaleX(0.97);
   }
   100% {
-    opacity: 0.9;
-    transform: scaleX(1.04);
+    opacity: 0.95;
+    transform: scaleX(1.03);
   }
 }
 
-/* Architectural Isoquant Split-Square Monolith & Water Reflection */
-.economics-banner__monolith-wrap {
-  position: absolute;
-  right: clamp(12%, 17vw, 21%);
-  top: 43%;
-  width: clamp(92px, 8.8vw, 134px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 2;
-}
-
-.economics-banner__monolith {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
-  overflow: hidden;
-  background: #141817;
-}
-
-.economics-banner__monolith-light {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(225, 232, 228, 0.62) 0%,
-    rgba(138, 148, 143, 0.38) 49.8%,
-    transparent 50.2%
-  );
-}
-
-.economics-banner__monolith-dark {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    transparent 49.8%,
-    rgba(16, 20, 19, 0.94) 50.2%,
-    rgba(28, 34, 32, 0.88) 100%
-  );
-}
-
-.economics-banner__monolith-island {
-  width: 185%;
-  height: 18px;
-  margin-top: -2px;
-  background: radial-gradient(
-    ellipse at center,
-    #1c211f 0%,
-    #111513 62%,
-    transparent 100%
-  );
-  border-radius: 50%;
-}
-
-.economics-banner__monolith-reflection {
-  width: 96%;
-  aspect-ratio: 1 / 1.15;
-  margin-top: 2px;
-  background: linear-gradient(
-    180deg,
-    rgba(190, 200, 195, 0.22) 0%,
-    rgba(90, 100, 96, 0.09) 55%,
-    transparent 100%
-  );
-  filter: blur(2px);
-  mask-image: repeating-linear-gradient(
-    180deg,
-    #000 0px,
-    #000 3px,
-    rgba(0, 0, 0, 0.35) 5px,
-    #000 7px
-  );
-  animation: monolithRippleReflect 3.8s ease-in-out infinite alternate;
-}
-
-@keyframes monolithRippleReflect {
-  0% {
-    transform: skewX(-1.5deg) scaleY(0.98);
-    opacity: 0.68;
-  }
-  100% {
-    transform: skewX(1.5deg) scaleY(1.02);
-    opacity: 0.92;
-  }
-}
-
-/* Deep radial & linear dark vignette blending seamlessly into #101211 */
+/* Smooth top-and-bottom feather vignette merging seamlessly into #101211 */
 .economics-banner__vignette {
   position: absolute;
   inset: 0;
   z-index: 3;
   background:
-    linear-gradient(90deg, #101211 0%, #101211 18%, rgba(16, 18, 17, 0.82) 42%, rgba(16, 18, 17, 0.24) 68%, rgba(16, 18, 17, 0.78) 100%),
-    linear-gradient(180deg, #101211 0%, transparent 24%, transparent 74%, #101211 100%);
+    radial-gradient(68% 64% at 28% 48%, rgba(16, 18, 17, 0.64), transparent 76%),
+    linear-gradient(
+      180deg,
+      #101211 0%,
+      rgba(16, 18, 17, 0.34) 18%,
+      rgba(16, 18, 17, 0.18) 52%,
+      rgba(16, 18, 17, 0.38) 82%,
+      #101211 100%
+    );
 }
 
 .economics-banner__content {
   position: relative;
   z-index: 4;
-  padding-block: clamp(84px, 11vw, 148px);
+  padding-block: clamp(92px, 11vw, 148px);
+}
+
+.economics-banner__eyebrow {
+  color: #ced6d0;
+  margin-bottom: 18px;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
 }
 
 .economics-banner__content h2 {
-  font-size: clamp(36px, 4.6vw, 62px);
+  font-size: clamp(38px, 4.7vw, 62px);
   font-weight: 400;
   line-height: 1.08;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.042em;
   color: #f4f6f4;
-  max-width: 920px;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.68);
+  max-width: 880px;
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.72);
+}
+
+.economics-banner__desc {
+  margin-top: 20px;
+  max-width: 560px;
+  font-size: 17px;
+  line-height: 1.68;
+  color: #d2dbd4;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.75);
 }
 
 .economics-banner__actions {
-  margin-top: clamp(24px, 3vw, 34px);
+  margin-top: clamp(28px, 3.2vw, 38px);
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.economics-banner__specs {
+  margin-top: clamp(48px, 6vw, 72px);
+  padding-top: clamp(28px, 3.5vw, 38px);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+}
+
+.economics-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.economics-spec__code {
+  font-size: 10.5px;
+  color: #aeb8b0;
+  letter-spacing: 0.08em;
+}
+
+.economics-spec strong {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: #f0f3ef;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+}
+
+.economics-spec p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #bac4bc;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 860px) {
+  .economics-banner__specs {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
 
 /* ============================================================================
