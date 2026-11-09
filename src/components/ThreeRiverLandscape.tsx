@@ -120,9 +120,9 @@ void main(){
     if(uSimOn>.5){
       vec2 st=.9/uSimSize;
       vec2 g=vec2(Hs(uv+vec2(st.x,0.))-Hs(uv-vec2(st.x,0.)),Hs(uv+vec2(0.,st.y))-Hs(uv-vec2(0.,st.y)))/(2.*st);
-      sl+=vec2(g.x/uAsp,g.y)*.95;
+      sl+=vec2(g.x/uAsp,g.y)*.65;
     }
-    vec2 off=vec2(sl.x*.5,sl.y)*.02;
+    vec2 off=vec2(sl.x*.5,sl.y)*.016;
     vec3 c=vec3(texture2D(uImg,base+off*.8).r,texture2D(uImg,base+off).g,texture2D(uImg,base+off*1.25).b);
 
     vec3 N=normalize(vec3(-sl,1.));
@@ -421,7 +421,7 @@ export function ThreeRiverLandscape({ onRippleEnergyChange }: ThreeRiverLandscap
       const queue: [number, number, number, number][] = [];
       const push = (u: number, v: number, r: number, w: number) => {
         if (queue.length < 24) {
-          queue.push([u, v, r * (0.7 + Math.max(0, v - 0.45) * 1.5), w]);
+          queue.push([u, v, r * (0.52 + Math.max(0, v - 0.45) * 0.95), w]);
         }
       };
 
@@ -446,7 +446,7 @@ export function ThreeRiverLandscape({ onRippleEnergyChange }: ThreeRiverLandscap
         lp = { u, v, t: performance.now() };
         lastPtrUv = { x: u, y: 1 - v };
         if (maskAt(u, v) > 0.35) {
-          push(u, v, 0.014, 0.0028);
+          push(u, v, 0.0085, 0.0016);
           userEnergy = Math.min(1, Math.max(userEnergy, 0.92));
           syncDomGlowVariables(userEnergy, lastPtrUv);
           hideHint();
@@ -455,7 +455,7 @@ export function ThreeRiverLandscape({ onRippleEnergyChange }: ThreeRiverLandscap
           const fallbackU = Math.max(0.32, Math.min(0.68, u));
           const fallbackV = Math.max(0.56, Math.min(0.78, v));
           if (maskAt(fallbackU, fallbackV) > 0.3) {
-            push(fallbackU, fallbackV, 0.014, 0.0026);
+            push(fallbackU, fallbackV, 0.0085, 0.0015);
             userEnergy = Math.min(1, Math.max(userEnergy, 0.85));
             syncDomGlowVariables(userEnergy, { x: fallbackU, y: 1 - fallbackV });
             hideHint();
@@ -474,7 +474,7 @@ export function ThreeRiverLandscape({ onRippleEnergyChange }: ThreeRiverLandscap
         const dist = Math.hypot((u - lp.u) * ASP, v - lp.v);
         if (dist < 0.0015) return;
         const speed = (dist / Math.max(tm - lp.t, 8)) * 1000; // image-widths per second
-        const w = Math.min(0.0015, 0.0003 + speed * 0.0011); // faster hand = bigger wake
+        const w = Math.min(0.0009, 0.00018 + speed * 0.00062); // subtle realistic wake
         const n = Math.min(8, Math.max(1, Math.ceil(dist / 0.009)));
         let touchedWater = false;
         for (let i = 1; i <= n; i++) {
@@ -482,7 +482,7 @@ export function ThreeRiverLandscape({ onRippleEnergyChange }: ThreeRiverLandscap
           const pu = lp.u + (u - lp.u) * a;
           const pv = lp.v + (v - lp.v) * a;
           if (maskAt(pu, pv) > 0.3) {
-            push(pu, pv, 0.011, n > 1 ? w * 0.5 : w);
+            push(pu, pv, 0.0068, n > 1 ? w * 0.48 : w);
             touchedWater = true;
           }
         }
@@ -573,7 +573,7 @@ export function ThreeRiverLandscape({ onRippleEnergyChange }: ThreeRiverLandscap
               const u = Math.random();
               const v = 0.46 + Math.random() * 0.4;
               if (maskAt(u, v) > 0.8) {
-                push(u, v, 0.006, 0.0008 + Math.random() * 0.0008);
+                push(u, v, 0.0042, 0.0005 + Math.random() * 0.0005);
                 break;
               }
             }
