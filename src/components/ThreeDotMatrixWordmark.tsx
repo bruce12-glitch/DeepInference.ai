@@ -148,14 +148,14 @@ export function ThreeDotMatrixWordmark() {
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: "high-performance",
       });
     } catch {
       return;
     }
 
-    renderer.setClearColor(0x111111, 1.0);
+    renderer.setClearColor(0x101211, 0);
     renderer.setSize(
       Math.max(1, container.clientWidth),
       Math.max(1, container.clientHeight),
@@ -256,13 +256,13 @@ export function ThreeDotMatrixWordmark() {
       const pr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(pr);
 
-      // Fit wordmark width with comfortable dark margin
-      const targetWidth = logoMetrics.worldWidth * 1.12;
+      // Fit wordmark width edge-to-edge aligned with the website shell
+      const targetWidth = logoMetrics.worldWidth * 1.02;
       let frustumWidth = targetWidth;
       let frustumHeight = frustumWidth / aspect;
 
-      if (frustumHeight < logoMetrics.worldHeight * 1.45) {
-        frustumHeight = logoMetrics.worldHeight * 1.45;
+      if (frustumHeight < logoMetrics.worldHeight * 1.25) {
+        frustumHeight = logoMetrics.worldHeight * 1.25;
         frustumWidth = frustumHeight * aspect;
       }
 
