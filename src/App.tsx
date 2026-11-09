@@ -13,6 +13,7 @@ import { OptimizationFocus } from "./components/OptimizationFocus";
 import { ThreeRiverLandscape } from "./components/ThreeRiverLandscape";
 import { IsoquantEngineeringSection } from "./components/IsoquantEngineeringSection";
 import { ThreeDotMatrixWordmark } from "./components/ThreeDotMatrixWordmark";
+import { CustomCursor } from "./components/CustomCursor";
 
 const ENGAGEMENT = [
   {
@@ -68,6 +69,7 @@ export default function App() {
       className={`site ${waterActive ? "site--water-active" : ""}`}
       id="top"
     >
+      <CustomCursor />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>

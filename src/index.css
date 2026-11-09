@@ -74,8 +74,93 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
   background: var(--canvas);
-  /* Sleek minimalist geometric dark-mode arrow cursor */
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3.5 2.5L17.5 10.2L10.6 11.9L7.8 18.5L3.5 2.5Z' fill='%23101211' stroke='%23f0f3ef' stroke-width='1.35' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, default;
+}
+
+/* Hide native cursor on fine-pointer desktops when JS lerp cursor is active */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor *,
+  html.has-custom-cursor #water-hero,
+  html.has-custom-cursor .hero__water-stage,
+  html.has-custom-cursor .iso-card__diagram {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea {
+    cursor: text !important;
+  }
+}
+
+/* JavaScript Lerp-Eased Custom Cursor Layers */
+.custom-cursor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.custom-cursor__dot,
+.custom-cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, width, height, opacity, border-color, background-color;
+  opacity: 0;
+}
+
+.custom-cursor__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+  transition:
+    width 200ms var(--ease),
+    height 200ms var(--ease),
+    opacity 180ms ease,
+    background-color 200ms ease;
+}
+
+.custom-cursor__ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 243, 239, 0.42);
+  background: rgba(240, 243, 239, 0.015);
+  transition:
+    width 280ms var(--ease),
+    height 280ms var(--ease),
+    border-color 240ms var(--ease),
+    background-color 240ms var(--ease),
+    opacity 200ms ease;
+}
+
+.custom-cursor__dot.is-visible,
+.custom-cursor__ring.is-visible {
+  opacity: 1;
+}
+
+.custom-cursor__dot.is-interactive {
+  width: 4px;
+  height: 4px;
+  background: #ffffff;
+}
+
+.custom-cursor__ring.is-interactive {
+  width: 44px;
+  height: 44px;
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(240, 243, 239, 0.07);
+}
+
+.custom-cursor__ring.is-pressed {
+  width: 22px;
+  height: 22px;
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 body {
@@ -105,15 +190,8 @@ select {
   color: inherit;
 }
 
-button,
-a,
-summary,
-[role="button"] {
-  /* Smooth minimalistic circular halo-dot interactive cursor */
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='rgba(240,243,239,0.08)' stroke='%23f0f3ef' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") 12 12, pointer;
-}
-
 button {
+  cursor: pointer;
   border: 0;
   border-radius: 0;
 }
