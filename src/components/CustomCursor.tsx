@@ -1,7 +1,10 @@
 import { useEffect, useRef } from "react";
 
 const INTERACTIVE_SELECTOR =
-  'a, button, summary, [role="button"], input, select, textarea, label, .iso-card__diagram, .serving-node';
+  'a, button, summary, [role="button"], input, select, textarea, label';
+const RIVER_ZONE_SELECTOR =
+  ".hero, #water-hero, .hero__water-stage, .economics-banner";
+const EXCLUDE_ZONE_SELECTOR = ".site-header, .contact-dialog";
 
 export function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
@@ -32,7 +35,8 @@ export function CustomCursor() {
     let ringX = targetX;
     let ringY = targetY;
 
-    let visible = false;
+    let hasPointer = false;
+    let inRiverZone = false;
     let isInteractive = false;
     let isPressed = false;
     let rafId = 0;
@@ -40,6 +44,7 @@ export function CustomCursor() {
     let lastTime = performance.now();
 
     const applyClasses = () => {
+      const visible = hasPointer && inRiverZone;
       const stateClass = [
         visible ? "is-visible" : "",
         isInteractive ? "is-interactive" : "",
@@ -50,6 +55,12 @@ export function CustomCursor() {
 
       dot.className = `custom-cursor__dot ${stateClass}`;
       ring.className = `custom-cursor__ring ${stateClass}`;
+    };
+
+    const checkZoneForElement = (el: Element | null) => {
+      if (!el) return false;
+      if (el.closest(EXCLUDE_ZONE_SELECTOR)) return false;
+      return Boolean(el.closest(RIVER_ZONE_SELECTOR));
     };
 
     const tick = (now: number) => {
@@ -74,7 +85,7 @@ export function CustomCursor() {
         (targetX - ringX) * (targetX - ringX) +
         (targetY - ringY) * (targetY - ringY);
 
-      if (distSq > 0.04) {
+      if (distSq > 0.04 && hasPointer && inRiverZone) {
         rafId = requestAnimationFrame(tick);
       } else {
         ringX = targetX;
@@ -85,7 +96,7 @@ export function CustomCursor() {
     };
 
     const ensureLoop = () => {
-      if (!isAnimating) {
+      if (!isAnimating && hasPointer && inRiverZone) {
         isAnimating = true;
         lastTime = performance.now();
         rafId = requestAnimationFrame(tick);
@@ -96,25 +107,60 @@ export function CustomCursor() {
       targetX = e.clientX;
       targetY = e.clientY;
 
-      if (!visible) {
-        visible = true;
+      const targetEl = e.target as Element | null;
+      const nextRiverZone = checkZoneForElement(targetEl);
+      const nextInteractive = Boolean(
+        targetEl && targetEl.closest(INTERACTIVE_SELECTOR),
+      );
+
+      // Snap coordinates immediately when first entering a river/hero zone
+      if (!hasPointer || (nextRiverZone && !inRiverZone)) {
         dotX = targetX;
         dotY = targetY;
         ringX = targetX;
         ringY = targetY;
-        applyClasses();
+        dot.style.transform = `translate3d(${dotX.toFixed(2)}px, ${dotY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+        ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0) translate(-50%, -50%)`;
       }
 
-      const targetEl = e.target as Element | null;
-      const nextInteractive = Boolean(
-        targetEl && targetEl.closest(INTERACTIVE_SELECTOR),
-      );
-      if (nextInteractive !== isInteractive) {
+      if (
+        !hasPointer ||
+        nextRiverZone !== inRiverZone ||
+        nextInteractive !== isInteractive
+      ) {
+        hasPointer = true;
+        inRiverZone = nextRiverZone;
         isInteractive = nextInteractive;
         applyClasses();
       }
 
       ensureLoop();
+    };
+
+    const onScroll = () => {
+      if (!hasPointer) return;
+      const elUnderPointer = document.elementFromPoint(targetX, targetY);
+      const nextRiverZone = checkZoneForElement(elUnderPointer);
+      const nextInteractive = Boolean(
+        elUnderPointer && elUnderPointer.closest(INTERACTIVE_SELECTOR),
+      );
+
+      if (nextRiverZone && !inRiverZone) {
+        dotX = targetX;
+        dotY = targetY;
+        ringX = targetX;
+        ringY = targetY;
+      }
+
+      if (
+        nextRiverZone !== inRiverZone ||
+        nextInteractive !== isInteractive
+      ) {
+        inRiverZone = nextRiverZone;
+        isInteractive = nextInteractive;
+        applyClasses();
+        ensureLoop();
+      }
     };
 
     const onPointerDown = () => {
@@ -129,12 +175,13 @@ export function CustomCursor() {
 
     const onMouseLeaveWindow = (e: MouseEvent) => {
       if (!e.relatedTarget) {
-        visible = false;
+        hasPointer = false;
         applyClasses();
       }
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
     window.addEventListener("mouseout", onMouseLeaveWindow, { passive: true });
@@ -143,6 +190,7 @@ export function CustomCursor() {
       cancelAnimationFrame(rafId);
       root.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("mouseout", onMouseLeaveWindow);
