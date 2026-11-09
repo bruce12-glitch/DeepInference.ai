@@ -1,853 +1,429 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Check,
-  Copy,
-  Cpu,
-  Database,
-  Gauge,
-  Layers3,
-  LockKeyhole,
-  Server,
-  ShieldCheck,
-  Zap,
+  ChevronDown,
+  Plus,
 } from "lucide-react";
-import { BenchmarkDashboard } from "./components/BenchmarkDashboard";
 import { Brand } from "./components/Brand";
-import { EffectCanvas } from "./components/EffectCanvas";
-import { InteractivePageEntroSimulator } from "./components/InteractivePageEntroSimulator";
-import { OpticalHero } from "./components/OpticalHero";
-import { Aurora, CountUp, Magnetic, SpotlightLayer, useSpotlight, useTilt } from "./components/Premium";
 import { SiteHeader } from "./components/SiteHeader";
-import { simulatePageEntroKV } from "./data/deepInferenceData";
-import { MINIMAL_PRESETS } from "./data/effectPresets";
+import { ContactDialog } from "./components/ContactDialog";
+import { CacheLab } from "./components/CacheLab";
+import { OptimizationFocus } from "./components/OptimizationFocus";
 
-const ThreeKvTopologyScene = lazy(() =>
-  import("./components/ThreeKvTopologyScene").then((module) => ({
-    default: module.ThreeKvTopologyScene,
-  })),
-);
-
-const CONTACT_URL =
-  "mailto:iambruce0012@gmail.com?subject=DeepInference%20private%20cluster%20benchmark";
-
-const QUICKSTART = `# Install the DeepInference runtime
-pip install deep-system-runtime
-
-# Serve a distributed model
-python -m system_runtime.entrypoint \\
-  --model meta-llama/Llama-3.1-70B-Instruct \\
-  --tensor-parallel-size 8 \\
-  --max-model-len 131072 \\
-  --port 8000`;
-
-const currencyFormat = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-
-const MARQUEE_ITEMS = [
-  "OpenAI API",
-  "vLLM",
-  "TensorRT-LLM",
-  "Hugging Face TGI",
-  "CUDA",
-  "ROCm",
-  "Kubernetes",
-  "AWS",
-  "GCP",
-  "CoreWeave",
-  "Bare metal",
-];
-
-const METRICS = [
+const ENGAGEMENT = [
   {
-    value: 2.4,
-    decimals: 1,
-    unit: "×",
-    label: "Effective throughput",
-    note: "Example optimized run at 128 concurrent requests.",
-  },
-  {
-    value: 38,
-    decimals: 0,
-    unit: "%",
-    label: "KV memory reclaimed",
-    note: "Active batch cycle at a 128k context window.",
-  },
-  {
-    value: 128,
-    decimals: 0,
-    unit: "k",
-    label: "Token context",
-    note: "Configurable model length without re-architecture.",
-  },
-  {
-    value: 1,
-    decimals: 0,
-    unit: "line",
-    label: "API change",
-    note: "Keep the OpenAI-compatible client you already ship.",
-  },
-];
-
-const RUNTIME_LAYERS = [
-  {
-    index: "01",
-    title: "Your application",
-    detail: "Existing requests and business logic",
-    label: "APP",
-  },
-  {
-    index: "02",
-    title: "DeepInference runtime",
-    detail: "Prefill, KV-cache, scheduling, and compiled kernels",
-    label: "OPTIMIZE",
-    accent: true,
-  },
-  {
-    index: "03",
-    title: "Model & serving layer",
-    detail: "Your weights, parallelism, and OpenAI-compatible API",
-    label: "MODEL",
-  },
-  {
-    index: "04",
-    title: "Your GPU infrastructure",
-    detail: "Linux, CUDA / ROCm, cloud VPC, or bare metal",
-    label: "HARDWARE",
-  },
-];
-
-const RUNTIME_FEATURES = [
-  {
-    number: "01",
-    icon: Zap,
-    title: "Remove redundant prefill work",
+    title: "Establish the baseline",
     description:
-      "Filter unneeded token computation before it reaches expensive attention layers, without changing the model or application.",
-    tag: "DYNAMIC TOKEN PRE-FILTERING",
+      "Start with your models, hardware, request mix, and latency targets. Agree on the workload and the result that would make a change worthwhile.",
+    output: "Workload profile and success criteria",
   },
   {
-    number: "02",
-    icon: Database,
-    title: "Reclaim cache memory safely",
+    title: "Evaluate the changes",
     description:
-      "Evict inactive KV-cache pages in hardware-aligned blocks while protecting the context needed for accurate responses.",
-    tag: "HARDWARE-ALIGNED EVICTION",
+      "Compare targeted optimizations against the baseline. Keep model quality, memory use, and performance under load in the same conversation.",
+    output: "Matched evaluation and tradeoffs",
   },
   {
-    number: "03",
-    icon: Cpu,
-    title: "Keep GPU cores saturated",
+    title: "Choose what to deploy",
     description:
-      "Compile and group execution requests for CUDA and ROCm, reducing memory-bus idle time across distributed workloads.",
-    tag: "CUSTOM CUDA / ROCM KERNELS",
+      "Review the evidence with your engineering team. Decide which changes to adopt and how to integrate and monitor them in production.",
+    output: "Integration and monitoring plan",
   },
 ];
 
-const STUDIES = [
+const QUESTIONS = [
   {
-    title: "Arc study",
-    subtitle: "Workload shaping",
-    preset: MINIMAL_PRESETS.arc,
-    label: "Three-dimensional arc study representing workload distribution",
+    question: "What should we bring to a first conversation?",
+    answer:
+      "Your model, GPU setup, serving engine, typical input and output lengths, and the constraint you want to improve. A latency target or memory limit gives us a concrete place to start.",
   },
   {
-    title: "Twist tower",
-    subtitle: "Coordinated execution",
-    preset: MINIMAL_PRESETS.twist,
-    label: "Three-dimensional twisted tower representing coordinated kernel execution",
+    question: "Will we need to change our infrastructure?",
+    answer:
+      "We begin with the stack you already run. Integration requirements depend on the model, hardware, serving engine, and optimization being evaluated. Those requirements belong in the scope of the pilot.",
   },
   {
-    title: "Dot relief",
-    subtitle: "Telemetry density",
-    preset: MINIMAL_PRESETS.dot,
-    label: "Three-dimensional dot relief representing workload telemetry",
-  },
-  {
-    title: "Corner rhythm",
-    subtitle: "Modular deployment",
-    preset: MINIMAL_PRESETS.corner,
-    label: "Architectural corner rhythm representing modular cluster deployment",
-  },
-  {
-    title: "Fold fan",
-    subtitle: "Reclaimed capacity",
-    preset: MINIMAL_PRESETS.fold,
-    label: "Three-dimensional folded fan representing untapped cluster capacity",
+    question: "How is improvement measured?",
+    answer:
+      "Use a matched workload and hardware configuration. Compare time to first token, time between tokens, throughput, peak GPU memory, and output quality. Agree on the success criteria before testing.",
   },
 ];
-
-const DEPLOYMENTS = [
-  {
-    name: "Enterprise VPC / on-prem",
-    architecture: "Runs inside isolated AWS, GCP, CoreWeave, or bare-metal GPU nodes.",
-    commercial: `${currencyFormat.format(1500)}–${currencyFormat.format(3500)} / GPU / month`,
-  },
-  {
-    name: "Value-share optimization",
-    architecture: "Baseline audit, optimization-layer deployment, and verified savings measurement.",
-    commercial: "20–30% of verified monthly savings",
-  },
-  {
-    name: "Managed disaggregated PaaS",
-    architecture: "Hosted control plane for metered input and output streams.",
-    commercial: "Per 1M tokens + KV-cache GB-hour",
-  },
-  {
-    name: "OEM silicon integration",
-    architecture: "Runtime layers compiled directly into custom silicon SDK toolkits.",
-    commercial: "Strategic vendor licensing",
-  },
-];
-
-function StudyCard({
-  study,
-  index,
-}: {
-  study: (typeof STUDIES)[number];
-  index: number;
-}) {
-  const cardRef = useTilt<HTMLElement>(5);
-
-  return (
-    <article
-      ref={cardRef}
-      className="study reveal"
-      style={{ transitionDelay: `${index * 70}ms` }}
-    >
-      <EffectCanvas
-        moduleName="minimal"
-        preset={study.preset}
-        label={study.label}
-        decorative
-      />
-      <div className="study__caption">
-        <div>
-          <strong>{study.title}</strong>
-          <span>{study.subtitle}</span>
-        </div>
-        <span className="study__index">0{index + 1}</span>
-      </div>
-    </article>
-  );
-}
 
 export default function App() {
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
-  const [kvBudgetPct, setKvBudgetPct] = useState(25);
-  const [gqaGroupSize, setGqaGroupSize] = useState(6);
-  const [temperature, setTemperature] = useState(0.85);
-  const [contextK, setContextK] = useState(128);
-  const [isFullViewport, setIsFullViewport] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
-  const heroRef = useSpotlight<HTMLElement>();
-
-  const simResult = useMemo(
-    () => simulatePageEntroKV({ gqaGroupSize, kvBudgetPct, temperature, contextK }),
-    [gqaGroupSize, kvBudgetPct, temperature, contextK],
-  );
-
-  useEffect(
-    () => () => {
-      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    },
-    [],
-  );
-
-  useEffect(() => {
-    document.body.classList.toggle("is-locked", isFullViewport);
-    return () => document.body.classList.remove("is-locked");
-  }, [isFullViewport]);
-
-  useEffect(() => {
-    const progress = document.querySelector<HTMLElement>(".scroll-progress");
-    const update = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      if (progress) progress.style.transform = `scaleX(${ratio})`;
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  useEffect(() => {
-    const elements = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => element.classList.add("is-visible"));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
-  const copyQuickstart = async () => {
-    try {
-      await navigator.clipboard.writeText(QUICKSTART);
-      setCopyStatus("copied");
-    } catch {
-      setCopyStatus("failed");
-    }
-    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => setCopyStatus("idle"), 2400);
-  };
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [contactTopic, setContactTopic] = useState("Inference optimization");
+  function openContact(topic = "Inference optimization") {
+    setContactTopic(topic);
+    dialogRef.current?.showModal();
+  }
 
   return (
     <div className="site" id="top">
-      <a className="skip-link" href="#main-content">Skip to main content</a>
-      <div className="scroll-progress" aria-hidden="true" />
-      <SiteHeader />
-
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <SiteHeader onContact={() => openContact()} />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero shell" aria-labelledby="hero-title" ref={heroRef}>
-          <SpotlightLayer />
+        <section className="hero" aria-labelledby="hero-title">
           <div className="hero__copy">
             <p className="eyebrow">
-              <span className="status-dot status-dot--live" aria-hidden="true" />
-              Inference infrastructure, refined
+              <span className="brand-dot" aria-hidden="true" /> Inference
+              optimization
             </p>
             <h1 id="hero-title">
-              Serve more.
-              <span>Spend less.</span>
+              More from
+              <br />
+              every GPU.
             </h1>
-            <p className="hero__lede">
-              DeepInference is a drop-in runtime for distributed LLM serving. Remove wasted
-              prefill work, reclaim GPU memory, and keep the OpenAI-compatible API your
-              application already speaks.
+            <p className="hero__description">
+              DeepInference helps AI companies improve latency, memory use, and
+              serving capacity. Built around your models, your workload, and the
+              infrastructure you already run.
             </p>
             <div className="hero__actions">
-              <Magnetic strength={10}>
-                <a className="button button--primary" href={CONTACT_URL}>
-                  Request a cluster benchmark
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </a>
-              </Magnetic>
-              <a className="button button--ghost" href="#runtime">
-                Explore the runtime
-                <ArrowRight size={17} aria-hidden="true" />
+              <button
+                className="button button--primary"
+                onClick={() => openContact()}
+              >
+                Talk to the team <ArrowUpRight size={16} aria-hidden="true" />
+              </button>
+              <a className="text-link" href="#solutions">
+                Explore our work <ArrowDown size={16} aria-hidden="true" />
               </a>
             </div>
-            <ul className="hero__assurances" aria-label="Platform highlights">
-              <li><Check size={15} aria-hidden="true" />OpenAI-compatible</li>
-              <li><Check size={15} aria-hidden="true" />VPC &amp; on-prem</li>
-              <li><Check size={15} aria-hidden="true" />CUDA &amp; ROCm</li>
-            </ul>
-          </div>
-
-          <div className="hero__instrument-wrap">
-            <div className="hero__chip hero__chip--a">
-              <strong>2.4×</strong>
-              <span>Effective throughput</span>
-            </div>
-            <div className="hero__chip hero__chip--b">
-              <strong>38%</strong>
-              <span>KV memory reclaimed</span>
-            </div>
-            <OpticalHero />
-          </div>
-        </section>
-
-        <div className="marquee" aria-label="Supported infrastructure">
-          <div className="marquee__track">
-            {[0, 1].map((group) => (
-              <div
-                className="marquee__group"
-                key={group}
-                aria-hidden={group === 1 ? true : undefined}
-              >
-                {MARQUEE_ITEMS.map((item) => (
-                  <span className="marquee__item" key={item} translate="no">{item}</span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="metrics shell" aria-label="Platform metrics">
-          {METRICS.map((metric) => (
-            <article className="metric" key={metric.label}>
-              <strong className="metric__value">
-                <CountUp value={metric.value} decimals={metric.decimals} />
-                <small>{metric.unit}</small>
-              </strong>
-              <span className="metric__label">{metric.label}</span>
-              <span className="metric__note">{metric.note}</span>
-            </article>
-          ))}
-        </div>
-
-        <section id="runtime" className="section section--dark" aria-labelledby="runtime-title">
-          <Aurora />
-          <div className="shell">
-            <div className="section-head reveal">
-              <div className="section-head__title">
-                <p className="eyebrow">
-                  <span className="eyebrow__index">01</span>
-                  The runtime
-                </p>
-                <h2 id="runtime-title">One runtime. <em>Every layer</em> working together.</h2>
-              </div>
-              <div className="section-head__body">
-                <p>
-                  DeepInference sits between your model weights and Linux, CUDA, or ROCm
-                  execution. Prefill, cache, and kernel dispatch are optimized as one system
-                  instead of three separate bottlenecks.
-                </p>
-                <p>
-                  The die view is a live model of the KV page table. Switch eviction policies,
-                  separate the stack, and orbit the assembly.
-                </p>
-              </div>
-            </div>
-
-            <div className="runtime-grid">
-              <div className="arch">
-                {RUNTIME_LAYERS.map((layer) => (
-                  <div
-                    className={`arch__layer${layer.accent ? " arch__layer--accent" : ""}`}
-                    key={layer.index}
-                  >
-                    <span>{layer.index}</span>
-                    <div>
-                      <strong>{layer.title}</strong>
-                      <small>{layer.detail}</small>
-                    </div>
-                    <span className="arch__label">{layer.label}</span>
-                  </div>
-                ))}
-                <p className="arch__note">
-                  <LockKeyhole size={16} aria-hidden="true" />
-                  Your models and data stay inside your deployment boundary.
-                </p>
-              </div>
-
-              <div className="lab">
-                <div className="lab__stage">
-                  <Suspense
-                    fallback={
-                      <div className="lab__loading" role="status">
-                        Loading the HBM3e die model…
-                      </div>
-                    }
-                  >
-                    <ThreeKvTopologyScene
-                      simResult={simResult}
-                      kvBudgetPct={kvBudgetPct}
-                      onKvBudgetChange={setKvBudgetPct}
-                      isFullViewport={isFullViewport}
-                      onToggleFullViewport={() => setIsFullViewport((value) => !value)}
-                    />
-                  </Suspense>
-                </div>
-              </div>
-            </div>
-
-            <div className="runtime-features reveal">
-              {RUNTIME_FEATURES.map((feature) => {
-                const Icon = feature.icon;
-                return (
-                  <article key={feature.number} className="runtime-feature">
-                    <div className="runtime-feature__topline">
-                      <span>{feature.number}</span>
-                      <Icon size={21} aria-hidden="true" />
-                    </div>
-                    <h3>{feature.title}</h3>
-                    <p>{feature.description}</p>
-                    <span className="mono-label">{feature.tag}</span>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <section id="simulator" className="section section--tinted" aria-labelledby="simulator-title">
-          <div className="shell">
-            <div className="section-head reveal">
-              <div className="section-head__title">
-                <p className="eyebrow">
-                  <span className="eyebrow__index">02</span>
-                  Inside the cache
-                </p>
-                <h2 id="simulator-title">See what <em>survives</em> the budget.</h2>
-              </div>
-              <div className="section-head__body">
-                <p>
-                  A working model of Page-EntroKV. Adjust the GQA group ratio, page budget,
-                  temperature, and context window. The page tables and the die above update
-                  with you.
-                </p>
-                <p>
-                  The comparison is intentionally physical: 64 pages, 16 tokens per page, and
-                  two eviction policies competing for the same memory.
-                </p>
-              </div>
-            </div>
-
-            <div className="sim-shell reveal">
-              <div className="sim-shell__topbar">
-                <div>
-                  <span className="mono-label">PAGE-ENTROKV / INTERACTIVE MODEL</span>
-                  <p>64 physical pages · B=16 tokens per page</p>
-                </div>
-                <div className="sim-shell__stats">
-                  <div className="sim-shell__stat">
-                    <span>Union ratio</span>
-                    <strong>{simResult.naiveUor.toFixed(2)}×</strong>
-                  </div>
-                  <div className="sim-shell__stat">
-                    <span>KV footprint</span>
-                    <strong>{simResult.pageEntroGib} GiB</strong>
-                  </div>
-                  <div className="sim-shell__stat">
-                    <span>Reclaimed</span>
-                    <strong>{simResult.memorySavedGib} GiB</strong>
-                  </div>
-                </div>
-              </div>
-
-              <InteractivePageEntroSimulator
-                simResult={simResult}
-                gqaGroupSize={gqaGroupSize}
-                onGqaGroupChange={setGqaGroupSize}
-                kvBudgetPct={kvBudgetPct}
-                onKvBudgetChange={setKvBudgetPct}
-                temperature={temperature}
-                onTemperatureChange={setTemperature}
-                contextK={contextK}
-                onContextKChange={setContextK}
-              />
-            </div>
-
-            <div className="sim-quote reveal">
-              <div>
-                <blockquote>
-                  Head-independent top-k keeps the union of every head&apos;s guesses.
-                  Group pooling keeps the pages that matter.
-                </blockquote>
-                <cite>Page-EntroKV / research note</cite>
-              </div>
-              <div className="sim-quote__stats">
-                <div>
-                  <strong>1.00×</strong>
-                  <span>Page-EntroKV UOR</span>
-                </div>
-                <div>
-                  <strong>{simResult.jaccardDisagreement.toFixed(2)}</strong>
-                  <span>Jaccard disagreement</span>
-                </div>
-                <div>
-                  <strong>{(simResult.meanDilutionFactor * 100).toFixed(1)}%</strong>
-                  <span>Mean-pool signal</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="studies" className="section section--paper" aria-labelledby="studies-title">
-          <div className="shell">
-            <div className="section-head reveal">
-              <div className="section-head__title">
-                <p className="eyebrow">
-                  <span className="eyebrow__index">03</span>
-                  Field studies
-                </p>
-                <h2 id="studies-title">Five forms. <em>One system.</em></h2>
-              </div>
-              <div className="section-head__body">
-                <p>
-                  The same geometry that shapes the runtime—arcs, folds, relief, and
-                  rhythm—becomes a visual language for the work inside the cluster.
-                </p>
-                <p>
-                  Each study is a live canvas, not a still illustration. Hover to bring the
-                  material forward.
-                </p>
-              </div>
-            </div>
-
-            <div className="studies">
-              {STUDIES.map((study, index) => (
-                <StudyCard key={study.title} study={study} index={index} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="performance" className="section section--paper" aria-labelledby="performance-title">
-          <div className="shell">
-            <div className="section-head reveal">
-              <div className="section-head__title">
-                <p className="eyebrow">
-                  <span className="eyebrow__index">04</span>
-                  Performance
-                </p>
-                <h2 id="performance-title">Benchmark the workload <em>you actually run.</em></h2>
-              </div>
-              <div className="section-head__body">
-                <p>
-                  See time to first token, concurrent throughput, and memory reclamation under
-                  your real context lengths and traffic shape. Then compare the same run, on
-                  the same hardware, with DeepInference enabled.
-                </p>
-              </div>
-            </div>
-
-            <div className="reveal">
-              <BenchmarkDashboard />
-            </div>
-
-            <div className="audit-card reveal">
-              <div className="audit-card__visual">
-                <EffectCanvas
-                  moduleName="minimal"
-                  preset={MINIMAL_PRESETS.dot}
-                  label="Three-dimensional dot relief representing workload telemetry"
-                  decorative
-                />
-              </div>
-              <div className="audit-card__content">
-                <p className="eyebrow">A benchmark you can audit</p>
-                <h3>No synthetic leaderboard. Your models, your cluster, your raw results.</h3>
-                <ul>
-                  <li><Check size={16} aria-hidden="true" />Matched baseline and optimized runs</li>
-                  <li><Check size={16} aria-hidden="true" />Consistent quantization, batching, and concurrency</li>
-                  <li><Check size={16} aria-hidden="true" />Raw telemetry and configuration logs included</li>
-                </ul>
-                <a href={CONTACT_URL} className="text-link">
-                  Scope a private benchmark <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="deployment" className="section section--tinted" aria-labelledby="deployment-title">
-          <div className="shell">
-            <div className="section-head reveal">
-              <div className="section-head__title">
-                <p className="eyebrow">
-                  <span className="eyebrow__index">05</span>
-                  Deployment
-                </p>
-                <h2 id="deployment-title">Your infrastructure. <em>Your terms.</em></h2>
-              </div>
-              <div className="section-head__body">
-                <p>
-                  Deploy inside your security boundary, pay from measured savings, use a
-                  managed control plane, or embed the runtime into your own silicon stack.
-                </p>
-              </div>
-            </div>
-
-            <div className="deployment-overview reveal">
-              <div className="deployment-overview__visual">
-                <EffectCanvas
-                  moduleName="minimal"
-                  preset={MINIMAL_PRESETS.corner}
-                  label="Architectural corner rhythm representing modular cluster deployment"
-                  decorative
-                />
-              </div>
-              <div className="deployment-overview__content">
-                <ShieldCheck size={28} aria-hidden="true" />
-                <h3>Your data never has to leave your boundary.</h3>
-                <p>Run the optimization layer directly on the infrastructure you already operate.</p>
-                <div className="deployment-clouds" aria-label="Supported deployment environments">
-                  {["AWS", "GCP", "CoreWeave", "Bare metal"].map((cloud) => (
-                    <span key={cloud}>{cloud}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="deployment-table-wrapper reveal">
-              <table className="deployment-table">
-                <caption className="sr-only">DeepInference deployment and commercial models</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Deployment path</th>
-                    <th scope="col">Infrastructure architecture</th>
-                    <th scope="col">Commercial model</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {DEPLOYMENTS.map((deployment, index) => (
-                    <tr key={deployment.name}>
-                      <td data-label="Deployment path">
-                        <span className="deployment-index">0{index + 1}</span>
-                        <strong>{deployment.name}</strong>
-                      </td>
-                      <td data-label="Infrastructure architecture">{deployment.architecture}</td>
-                      <td data-label="Commercial model">{deployment.commercial}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="deployment-note">
-              Final pricing depends on cluster size, support requirements, and integration scope.
+            <p className="hero__footnote mono">
+              LLM serving · GPU memory · Performance engineering
             </p>
           </div>
-        </section>
-
-        <section id="developers" className="section section--dark" aria-labelledby="developers-title">
-          <Aurora mesh={false} />
-          <div className="shell developer-layout">
-            <div className="developer-copy reveal">
-              <p className="eyebrow">
-                <span className="eyebrow__index">06</span>
-                Developers
-              </p>
-              <h2 id="developers-title">Change the endpoint. <em>Keep the application.</em></h2>
-              <p>
-                Start the optimized serving engine with your existing model weights, then point
-                your OpenAI-compatible client at the new runtime.
-              </p>
-              <ul className="developer-benefits">
-                <li>
-                  <Server size={18} aria-hidden="true" />
-                  <span><strong>Drop-in serving</strong> across distributed GPU nodes</span>
-                </li>
-                <li>
-                  <Layers3 size={18} aria-hidden="true" />
-                  <span><strong>Long-context ready</strong> with configurable model length</span>
-                </li>
-                <li>
-                  <Gauge size={18} aria-hidden="true" />
-                  <span><strong>Observable by default</strong> for repeatable performance audits</span>
-                </li>
-              </ul>
+          <figure className="hero__landscape">
+            <img
+              src="./brand/mountain-valley.webp"
+              alt="Clouds settling between layers of forested mountain ridges"
+              width="1600"
+              height="1067"
+              fetchPriority="high"
+            />
+            <div className="landscape__frame" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <figcaption>
+              <span className="mono">DEEPINFERENCE</span>
               <a
-                className="text-link text-link--light"
-                href="https://github.com/bruce12-glitch/DeepInference"
+                href="https://unsplash.com/photos/oYEGPZebzGw"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Explore the runtime repository <ArrowUpRight size={16} aria-hidden="true" />
+                Photography by Roberto Shumski{" "}
+                <ArrowUpRight size={11} aria-hidden="true" />
               </a>
-            </div>
+            </figcaption>
+          </figure>
+        </section>
 
-            <div className="quickstart reveal">
-              <div className="terminal">
-                <div className="terminal__header">
-                  <div className="terminal__dots" aria-hidden="true"><i /><i /><i /></div>
-                  <span>quickstart.sh</span>
-                  <button type="button" onClick={copyQuickstart} className="terminal__copy">
-                    <Copy size={14} aria-hidden="true" />
-                    {copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Copy failed" : "Copy"}
-                  </button>
-                </div>
-                <pre aria-label="DeepInference shell quick-start"><code>{QUICKSTART}</code></pre>
-                <span className="sr-only" aria-live="polite">
-                  {copyStatus === "copied"
-                    ? "Quick-start commands copied to clipboard."
-                    : copyStatus === "failed"
-                      ? "Unable to copy. Select the commands manually."
-                      : ""}
+        <div className="audience-strip shell">
+          <span className="eyebrow">For teams building with AI</span>
+          <span>Model builders</span>
+          <span>AI platforms</span>
+          <span>Enterprise AI</span>
+        </div>
+
+        <section
+          className="section shell expertise"
+          id="solutions"
+          aria-labelledby="solutions-title"
+        >
+          <div className="section-heading">
+            <p className="eyebrow">Our focus</p>
+            <div className="section-heading__row">
+              <h2 id="solutions-title">
+                Improve the way
+                <br />
+                your models run.
+              </h2>
+              <p>
+                Start where your system is constrained. We look at how prompts
+                are processed, how memory is used, and how requests share
+                compute.
+              </p>
+            </div>
+          </div>
+          <OptimizationFocus onContact={openContact} />
+        </section>
+
+        <section
+          className="engagement-section"
+          id="approach"
+          aria-labelledby="approach-title"
+        >
+          <div className="shell section">
+            <div className="section-heading">
+              <p className="eyebrow">Working together</p>
+              <div className="section-heading__row">
+                <h2 id="approach-title">
+                  Your workload.
+                  <br />A concrete plan.
+                </h2>
+                <p>
+                  A focused engagement starts with a measurable goal and ends
+                  with a decision your engineering team can act on.
+                </p>
+              </div>
+            </div>
+            <div className="engagement-grid">
+              {ENGAGEMENT.map((step, index) => (
+                <article className="engagement-step" key={step.title}>
+                  <div className="engagement-step__index mono">
+                    <span>0{index + 1}</span>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                  <div className="engagement-step__output">
+                    <span className="eyebrow">What you get</span>
+                    <span>{step.output}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <button
+              className="text-link engagement-link"
+              onClick={() => openContact("A workload assessment")}
+            >
+              Discuss your deployment{" "}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+
+        <section
+          className="section shell company-section"
+          id="company"
+          aria-labelledby="company-title"
+        >
+          <div className="company-heading">
+            <p className="eyebrow">The company</p>
+            <Brand compact />
+          </div>
+          <div className="company-copy">
+            <h2 id="company-title">
+              We’re building DeepInference
+              <br />
+              for the teams running AI.
+            </h2>
+            <p>
+              As models become more capable, the systems serving them have more
+              work to do. Long context consumes memory. Concurrent traffic puts
+              pressure on scheduling. Every deployment has its own tradeoffs.
+            </p>
+            <p>
+              DeepInference is building inference optimization for AI companies,
+              model builders, and infrastructure teams. Our focus is practical
+              performance engineering, starting with the stack you already have.
+            </p>
+            <button
+              className="text-link"
+              onClick={() => openContact("Working together")}
+            >
+              Meet the team <ArrowUpRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+
+        <section
+          className="resources-section"
+          id="platform"
+          aria-labelledby="resources-title"
+        >
+          <div className="shell section">
+            <div className="section-heading section-heading--compact">
+              <p className="eyebrow">Resources</p>
+              <div className="section-heading__row">
+                <h2 id="resources-title">A closer look at inference.</h2>
+                <p>
+                  A practical calculator and primary sources for the engineering
+                  decisions behind a deployment.
+                </p>
+              </div>
+            </div>
+            <details className="resource-disclosure">
+              <summary>
+                <span>
+                  <span className="eyebrow">Interactive tool</span>
+                  <span className="resource-title">
+                    KV cache memory calculator
+                  </span>
+                  <span className="resource-description">
+                    Estimate memory from model geometry, context, and
+                    concurrency.
+                  </span>
                 </span>
+                <Plus size={22} aria-hidden="true" />
+              </summary>
+              <div className="resource-disclosure__body">
+                <CacheLab />
               </div>
-              <div className="api-card">
-                <div>
-                  <span className="mono-label">OPENAI-COMPATIBLE API</span>
-                  <span className="api-card__status"><i />READY</span>
-                </div>
-                <code><span>base_url</span> = <strong>&quot;http://localhost:8000/v1&quot;</strong></code>
-                <p>One endpoint change. No application rewrite.</p>
+            </details>
+            <details className="resource-disclosure benchmark-reference">
+              <summary>
+                <span>
+                  <span className="eyebrow">External benchmark · Isoquant</span>
+                  <span className="resource-title">
+                    GLM-5.3-Flash public API performance
+                  </span>
+                  <span className="resource-description">
+                    Published provider figures, viewed 9 November 2026.
+                  </span>
+                </span>
+                <Plus size={22} aria-hidden="true" />
+              </summary>
+              <div className="benchmark-reference__body">
+                <p className="reference-source">
+                  Isoquant reports the following p50 results for its
+                  GLM-5.3-Flash API.
+                </p>
+                <dl className="reference-metrics">
+                  <div>
+                    <dt>Time to first token</dt>
+                    <dd>
+                      452 <span>ms</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>End-to-end latency</dt>
+                    <dd>
+                      2.3 <span>sec</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Output throughput</dt>
+                    <dd>
+                      158.9 <span>tok/s</span>
+                    </dd>
+                  </div>
+                </dl>
+                <a
+                  className="text-link"
+                  href="https://isoquant.ai/#public-api-performance"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View Isoquant’s published results{" "}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
               </div>
+            </details>
+            <div className="reading-links">
+              <a
+                href="https://docs.vllm.ai/en/latest/configuration/optimization/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="eyebrow">vLLM documentation</span>
+                <span>
+                  Optimization and tuning{" "}
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </span>
+              </a>
+              <a
+                href="https://vllm-project.github.io/2025/09/05/anatomy-of-vllm.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="eyebrow">vLLM engineering</span>
+                <span>
+                  Inside an inference serving system{" "}
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </span>
+              </a>
             </div>
           </div>
         </section>
 
-        <section className="section section--paper cta-section" aria-labelledby="cta-title">
-          <div className="shell">
-            <div className="cta-card reveal">
-              <div className="cta-card__content">
-                <p className="eyebrow">Start with your own hardware</p>
-                <h2 id="cta-title">Find the capacity <em>hiding</em> in your cluster.</h2>
-                <p>
-                  Running production inference at scale? Get a private benchmark on your models
-                  and hardware, with the configuration and raw results included.
-                </p>
-                <Magnetic strength={9}>
-                  <a className="button button--primary" href={CONTACT_URL}>
-                    Request a private benchmark
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </a>
-                </Magnetic>
-                <span className="cta-card__note">
-                  Built for teams with significant distributed inference spend.
-                </span>
-              </div>
-              <div className="cta-card__visual">
-                <EffectCanvas
-                  moduleName="minimal"
-                  preset={MINIMAL_PRESETS.fold}
-                  label="Three-dimensional folded fan representing untapped cluster capacity"
-                  decorative
-                />
-              </div>
+        <section
+          className="section shell faq-layout"
+          aria-labelledby="faq-title"
+        >
+          <div>
+            <p className="eyebrow">Before we begin</p>
+            <h2 id="faq-title">A few details.</h2>
+          </div>
+          <div className="faq-list">
+            {QUESTIONS.map((item) => (
+              <details className="faq" key={item.question}>
+                <summary>
+                  {item.question}
+                  <ChevronDown size={18} aria-hidden="true" />
+                </summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section
+          className="contact-section"
+          id="contact"
+          aria-labelledby="contact-title"
+        >
+          <div className="shell contact-layout">
+            <div>
+              <p className="eyebrow">Talk to DeepInference</p>
+              <h2 id="contact-title">
+                What are you
+                <br />
+                running into?
+              </h2>
+              <p>
+                Bring your model, your workload, and the constraint you want to
+                change.
+              </p>
             </div>
+            <button
+              className="button button--primary"
+              onClick={() => openContact()}
+            >
+              Start a conversation <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
           </div>
         </section>
       </main>
-
-      <footer className="site-footer">
-        <div className="shell site-footer__top">
+      <footer className="site-footer shell">
+        <div className="footer__main">
           <div>
-            <a href="#top" aria-label="DeepInference home"><Brand /></a>
-            <p>Inference optimization for production infrastructure.</p>
+            <a href="#top" aria-label="DeepInference home">
+              <Brand />
+            </a>
+            <p>Inference optimization for AI teams.</p>
           </div>
-          <div className="site-footer__links">
-            <div>
-              <span className="mono-label">EXPLORE</span>
-              <a href="#runtime">Runtime</a>
-              <a href="#simulator">Simulator</a>
-              <a href="#studies">Field studies</a>
-            </div>
-            <div>
-              <span className="mono-label">PLATFORM</span>
-              <a href="#performance">Performance</a>
-              <a href="#deployment">Deployment</a>
-              <a href="#developers">Developers</a>
-            </div>
-            <div>
-              <span className="mono-label">CONNECT</span>
-              <a href="mailto:iambruce0012@gmail.com">Contact engineering</a>
-              <a href="https://github.com/bruce12-glitch/DeepInference" target="_blank" rel="noopener noreferrer">
-                GitHub <ArrowUpRight size={12} aria-hidden="true" />
-              </a>
-              <a href="https://github.com/bruce12-glitch/PageEntro-KV" target="_blank" rel="noopener noreferrer">
-                Research <ArrowUpRight size={12} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+          <nav aria-label="Footer navigation">
+            <a href="#solutions">Our focus</a>
+            <a href="#approach">How we work</a>
+            <a href="#company">Company</a>
+            <a
+              href="https://github.com/bruce12-glitch/DeepInference"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+            <a href="mailto:iambruce0012@gmail.com">
+              Email us <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          </nav>
         </div>
-        <div className="shell site-footer__bottom">
+        <div className="footer__bottom">
           <span>© {new Date().getFullYear()} DeepInference</span>
-          <span>Infrastructure that does more with what you have.</span>
+          <a href="#top">
+            Back to top <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
         </div>
-        <div className="footer__wordmark" aria-hidden="true">DEEPINFERENCE</div>
       </footer>
+      <ContactDialog dialogRef={dialogRef} topic={contactTopic} />
     </div>
   );
 }
