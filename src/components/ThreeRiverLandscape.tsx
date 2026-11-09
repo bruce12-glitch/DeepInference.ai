@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { computeButtonGlowVariables } from "../utils/waterRippleMath";
 
-const IMAGE_SRC = "/assets/aistudio/animated-lake.jpg";
-const FALLBACK_IMAGE_SRC = "/assets/aistudio/image_9dd3c6c1.png";
+const IMAGE_SRC = "./assets/aistudio/animated-lake.jpg";
+const FALLBACK_IMAGE_SRC = "./assets/aistudio/animated-lake.jpg";
 const MAX_W = 3840; // max canvas width = 4K
 
 // Water outline in image coordinates (0-1, y down) from animated-lake.html

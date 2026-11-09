@@ -392,10 +392,9 @@ export default function App() {
         >
           <div className="economics-banner__media" aria-hidden="true">
             <img
-              src="/assets/aistudio/economics-river-bg.png"
+              src="./assets/aistudio/economics-river-bg.png"
               alt=""
               className="economics-banner__img"
-              loading="lazy"
             />
             <div className="economics-banner__rain" />
             <div className="economics-banner__water-shimmer" />
