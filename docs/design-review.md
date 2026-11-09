@@ -1,69 +1,61 @@
-# Startup website redesign
+# DeepInference company website
 
-Reviewed on 1 November 2026. Starting source: `413cb51` on `main`.
+Updated on 9 November 2026.
 
-## REA findings and design decisions
+## Reference observations
 
-The authorized source and the rendered starting page were inspected. This was a single-page React/Vite site with in-page navigation, not a multi-route application. The existing page mixed a commercial runtime pitch with Page-EntroKV equations, a physical page-table simulator, WebGL telemetry, an illustrative benchmark dashboard, and an install command for a package not established by this repository.
+The public Isoquant homepage was read and inspected in the browser at a 1363 px viewport. Its header and product sections use compact mono navigation, square actions, wide content divisions, a photographic hero, and restrained rules. Measured body colors were `#101211` and `#e7ece8`. The hero declared Arial at 57.246 px with a 1.08 line height. Navigation declared an SFMono/Consolas stack at 11 px. These are measurements of the inspected viewport. [Isoquant](https://isoquant.ai/)
 
-The redesign presents DeepInference as an inference optimization company. The narrative runs from the customer problem to optimization areas, audiences, a proposed evaluation process, the company belief, FAQs, and a conversation. Latency, memory use, capacity, and output quality are discussed without invented benchmark results. No AI-company logos are used to imply customers or partnerships.
+Anthropic's homepage was inspected in the browser. The computed canvas was `#faf9f5`, primary text `#141413`, and secondary text `#5e5d59`. The page declared its custom anthropicSans font. DeepInference uses available open fonts and an original mark. [Anthropic](https://www.anthropic.com/)
 
-## References and assets
+## Implemented direction
 
-| Reference or asset | Use and provenance |
-| --- | --- |
-| User-selected Anthropic Design skill | Warm cream `#faf9f5`, charcoal `#141413`, quiet borders, restrained controls, generous spacing, accessible secondary text. This is an inspired direction, not an official Anthropic specification or affiliation. |
-| [UX Pilot Labs](https://uxpilot.ai/labs) | Public catalog inspected in search and in the browser. Optical Motion Lab was inspected as a visual reference. |
-| [Optical Motion Lab](https://uxpilot.ai/labs/op-art-generator) | Observed scan/lens geometry, movement controls, presets, and product-layout previews. The rendered UI stated an account was needed for downloading/exporting. No account was created and no export was taken. No evidence established that Anthropic uses these assets. |
-| `InferenceField.tsx` | Original parametric torus projected into SVG, arranged with flow and memory studies on terracotta, blue, and sage panels. Pausable CSS movement. No copied UX Pilot renderer, export, or proprietary Anthropic artwork. |
-| Solution illustrations and company illustration | Original CSS geometry and inline SVG. No remote asset requests. |
-| `og-startup.svg` / `og-cover.png` | Original social artwork using the site title and the same parametric geometry. PNG rendered from the SVG. |
-| Brand component | Original uppercase DeepInference wordmark with a separate DI monogram for compact icons. The previous four-square mark is replaced. |
-| Fonts and icons | Google Fonts stylesheet (Inter, Source Serif 4, JetBrains Mono), system fallbacks, and existing `lucide-react`. No commercial Anthropic fonts were copied. |
-| Existing `public/effects` bundles and notices | Retained unchanged as legacy source assets. They are not imported or mounted on the new landing page. |
+A cream canvas and light company header frame an original, split composition with real landscape photography. The page uses DM Sans for the interface, Newsreader for section headings, and IBM Plex Mono for supplementary labels. Open sections, fine rules, and compact rectangular actions carry the visual hierarchy.
 
-## Component and behavior map
+The customer journey presents the company offer, three optimization areas, the proposed engagement process, company information, optional engineering resources, FAQs, and contact. The interactive service selector connects each optimization area with its relevant request stage and evaluation scope. Its diagram illustrates a serving path.
 
-| Page region | Interaction |
-| --- | --- |
-| Header | Anchors to focus, solutions, approach, and company; responsive menu; Escape/outside-click dismissal; closes after section navigation. |
-| Hero | Original SVG artwork; play/pause; stops out of view or when the document is hidden; motion preference listener. |
-| Optimization explorer | Three ARIA tabs and panels; pointer selection; arrow keys and Home/End; roving keyboard focus. |
-| Audience cards | Contextual conversation entry points for model builders, AI platforms, and enterprise inference. |
-| FAQs | Native keyboard-operable details/summary disclosures. |
-| Contact dialog | Native modal focus containment, Escape dismissal, focus restoration, required-field validation, editable email draft, and clipboard fallback. Preparing a draft performs no network submission. |
+| Token        | Value     | Role                      |
+| ------------ | --------- | ------------------------- |
+| Paper        | `#faf9f5` | Main canvas               |
+| Ink          | `#24251f` | Primary text and actions  |
+| Muted        | `#65665b` | Secondary text            |
+| Accent       | `#934b33` | Links and active controls |
+| Sage         | `#e9eddf` | Serving detail panel      |
+| Clay surface | `#e7c9b4` | Contact section           |
 
-Only the page UI, repository source, and public reference pages were examined. No private inference runtime, production GPU integration, customer deployment, or backend performance was inferred from the marketing page. Legacy Gemini endpoints were not exercised. The new page calls no application APIs.
+## Content and asset provenance
 
-## Verification
+DeepInference's company description comes from the repository's stated focus on inference optimization for AI companies, model builders, and infrastructure teams. Workload assessment, evaluation, and integration planning express the proposed engagement process already present in the site. Commercial scope should be agreed with the team. [Repository](https://github.com/bruce12-glitch/DeepInference)
 
-Browser checks use the managed preview and temporary same-origin iframe viewports. Widths refer to the iframe border box; classic scrollbars reduce the inner content width by 15px. The temporary QA page is excluded from the delivered source.
+The optional external benchmark disclosure reproduces three numerical provider claims from Isoquant's public homepage as viewed on 9 November 2026. The visible attribution identifies Isoquant and its GLM-5.3-Flash API. The values are 452 ms p50 time to first token, 2.3 sec p50 end-to-end latency, and 158.9 tok/s p50 output throughput. [Published source](https://isoquant.ai/#public-api-performance)
 
-- Desktop: rendered hero, selected explorer panels, form validation, draft generation, edit preservation, Escape, and focus restoration inspected.
-- Mobile: rendered hero and audience cards inspected at 390px. Menu open/close and section navigation exercised. The 320px layout was corrected and rechecked for horizontal overflow.
-- TypeScript compilation and the production build are required before delivery.
-- Reduced motion is implemented using CSS and `matchMedia`, with a disabled animation control when the preference is active. System-level preference emulation and screen-reader testing are outside this browser session's exposed controls.
-- The email draft recipient and URI are checked without sending an email. Opening a mail client and actual delivery remain visitor actions.
+The descriptions of prefill, cache pressure, batching, and scheduling are grounded in primary engineering documentation. The website describes areas for evaluation with DeepInference. [vLLM optimization documentation](https://docs.vllm.ai/en/latest/configuration/optimization/) [vLLM serving architecture](https://vllm-project.github.io/2025/09/05/anatomy-of-vllm.html)
 
-Additional measured viewport results and the final build outcome are recorded below after final QA.
+`public/brand/mountain-valley.webp` is a locally served, optimized photograph by Roberto Shumski, offered under the Unsplash License. The hero includes a visible photographer credit. The SVG mark, wordmark, and social layout were authored for DeepInference. [Photograph and license](https://unsplash.com/photos/misty-forest-valley-with-mountains-in-background-oYEGPZebzGw)
 
-| Viewport frame | Inner width | Document scroll width | Result |
-| --- | ---: | ---: | --- |
-| 320px | 305px | 305px | No horizontal overflow after repair; hero inspected |
-| 390px | 375px | 375px | No horizontal overflow; menu, cards, and modal inspected |
-| 768px | 753px | 753px | No horizontal overflow; hero and audience cards inspected |
-| 1440px | 1425px | 1425px | No horizontal overflow across the page DOM |
+## Coverage and behavior
 
-Keyboard checks covered tab arrow navigation and Home, required-field focus, dialog Escape, and restoration to the opener. Native FAQ disclosure was exercised. The temporary viewport harness was removed before packaging. TypeScript compilation passed. The final production build is run by the packaging workflow and must succeed before publication.
+| Surface                 | Coverage                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| Isoquant homepage       | Desktop header, hero, page structure, content, computed style samples                       |
+| Isoquant companies page | Public text and structure                                                                   |
+| Anthropic homepage      | Desktop text and computed style samples                                                     |
+| DeepInference           | 320, 390, 768, and 1440 px frames with resources open and closed                            |
+| Service selector        | Keyboard activation, selected panel, contextual contact topic                               |
+| Mobile navigation       | Open, section navigation, and menu dismissal                                                |
+| Contact                 | Required-field validation, editable email draft, Escape, focus restoration                  |
+| Calculator              | Precision change from 16-bit to 8-bit, 16 GiB to 8 GiB with other default inputs held fixed |
 
-Computed text contrast examples: charcoal on cream 17.50:1, secondary text on cream 5.90:1, terracotta on cream 5.36:1, and solution/company/contact body text 5.87:1 or higher for the tested pairs. These checks do not establish a full WCAG conformance audit.
+The reference sites' account flows and private services were outside the inspection scope. Public source claims remain attributed to their publisher. The contact form prepares an email draft addressed to the existing project contact. Sending remains a visitor action. The calculator uses the full-sequence analytical memory formula shown in its disclosure.
 
-## Identity refinement
+## Contrast
 
-The current [Anthropic homepage](https://www.anthropic.com/) was inspected in the browser. Computed styles showed the page background `rgb(250, 249, 245)`, text `rgb(20, 20, 19)`, and a custom serif/sans typographic pairing. The rendered page combined an uppercase wordmark, large editorial type, and a collage of graphic studies. Its proprietary fonts, logo, and collage assets were not copied.
+Computed text contrast on the implemented solid backgrounds follows below. The photograph caption has an opaque-to-transparent dark backing. These samples cover the listed pairs.
 
-[Anthropic's published artifact brand guide](https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md) independently documents the cream, charcoal, warm gray, orange, blue, and green palette. That guide's Poppins/Lora artifact typography is distinct from the site's custom fonts. Source Serif 4 is used here as an available alternative for the web headings, paired with Inter for interface text.
-
-The refinement replaces the ornamental oversized rust italic heading with charcoal roman serif type. Color is concentrated in original ink illustrations on `#d97757` terracotta, `#b7c9d8` blue, and `#b8c19f` sage. Cream `#faf9f5` and warm gray `#f0eee6` / `#e8e6dc` carry the rest of the layout. All audience cards now share the same neutral body surface. The wordmark, SVG and PNG favicons, Apple touch icon, and both social-image formats use the new identity.
-
-Sampled updated contrast: charcoal/cream 17.50:1; secondary text/cream 5.99:1; deep terracotta/cream 5.77:1; contact text/orange 4.97:1. Ink on blue and sage is 10.85:1 and 9.80:1 respectively. Responsive checks were repeated after the font and artwork changes.
+| Pair           | Foreground | Background | Ratio |
+| -------------- | ---------- | ---------- | ----- |
+| Primary text   | `#24251f`  | `#faf9f5`  | 14.66 |
+| Secondary text | `#65665b`  | `#faf9f5`  | 5.53  |
+| Accent links   | `#934b33`  | `#faf9f5`  | 6.05  |
+| Contact body   | `#6b4e3b`  | `#e7c9b4`  | 4.83  |
+| Serving detail | `#59654b`  | `#e9eddf`  | 5.21  |

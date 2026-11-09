@@ -1,10 +1,8 @@
 # DeepInference
 
-**Make every GPU count.**
+Inference optimization for AI companies, model builders, and infrastructure teams.
 
-**Website:** [Open the DeepInference website](https://deepinference-inference.coolgoose68.chatgpt.site) *(private preview; ChatGPT sign-in required)*.
-
-DeepInference is building inference optimization for AI companies, model builders, and infrastructure teams. The company website presents its optimization services, pilot process, and contact experience. The KV cache calculator is available as a secondary engineering resource.
+[Open the DeepInference website](https://deepinference-inference.coolgoose68.chatgpt.site) — private preview, ChatGPT sign-in required.
 
 ## Run locally
 
@@ -13,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-The Express/Vite development server defaults to `http://localhost:3000`. Set `PORT` or pass `npm run dev -- --port 4173` to select a port.
+The Express/Vite development server uses port 3000 by default. Use `npm run dev -- --port 4173` to select another port.
 
 ```bash
 npx tsc --noEmit
@@ -21,27 +19,22 @@ npm run build
 npm run preview
 ```
 
-`dist/` is the static production website. It can be hosted at the root of a domain or a project subpath; Vite uses a relative asset base. `.openai/hosting.json` identifies the private Sites preview. The retained Express server is optional for the marketing site.
+The static website builds to `dist/` and supports root or project-subpath hosting through Vite's relative asset base. `.openai/hosting.json` identifies its existing Sites preview.
 
-## Website structure
+## Frontend
 
-- `src/App.tsx`: company positioning, audiences, evaluation process, FAQs, and contact entry points.
-- `src/components/RuntimeAtlas.tsx`: interactive SVG introducing latency, GPU memory, and throughput optimization.
-- `src/components/CacheLab.tsx`: analytical KV memory estimator with a matched multi-head reference.
-- `src/components/ContactDialog.tsx`: validated introduction form with an editable email draft and clipboard fallback.
-- `src/components/SiteHeader.tsx`: desktop navigation and a mobile menu with Escape dismissal.
-- `src/index.css` and `src/styles/system-study.css`: editorial palette, responsive layout, and technical figure styles.
-- `public/brand/wordmark.svg` and `monogram.svg`: original replacement brand assets.
-- `public/brand/og-startup.svg`: editable source for the 1200 × 630 social image.
+- `src/App.tsx` contains the customer journey, company information, sourced resources, and contact entry points.
+- `src/components/OptimizationFocus.tsx` connects optimization areas with an illustrative serving path and a relevant inquiry topic.
+- `src/components/SiteHeader.tsx` provides responsive navigation with keyboard and outside-click dismissal.
+- `src/components/ContactDialog.tsx` validates an introduction and prepares an editable email draft with a clipboard fallback.
+- `src/components/CacheLab.tsx` estimates KV cache memory from explicit model and workload inputs.
+- `src/index.css` defines the responsive design, typography, states, and reduced-motion behavior.
+- `public/brand/` contains the original identity assets, social images, and credited landscape photograph.
 
-## Contact behavior
+## Sources and contact
 
-The form prepares a draft addressed to `iambruce0012@gmail.com`, the contact address already used by this project. Details remain in browser memory until the visitor opens their email app or copies the introduction. The website does not submit leads, send email, save form entries, or claim a message was delivered. Configure a real lead service before introducing a server-side submission flow.
+The external benchmark resource credits Isoquant's published API figures and records the date viewed. Technical resource links point to vLLM's primary documentation. The landscape photograph is by Roberto Shumski under the Unsplash License, with a visible credit in the hero. Read [the design review](docs/design-review.md) for measurements, provenance, content scope, and browser coverage.
 
-## Content boundaries
+The contact flow prepares an email to the existing project address, `iambruce0012@gmail.com`. The visitor reviews the draft and sends it in their own email app. Form details remain in browser memory until the visitor chooses to copy them or open the draft.
 
-The site describes DeepInference's focus and proposed engagement process. It does not advertise unverified customer relationships, fixed savings, published package availability, supported hardware matrices, or guaranteed integrations. The KV cache calculator uses a theoretical memory estimate.
-
-Earlier research simulators, telemetry components, effect bundles, and the optional Gemini routes are retained as source. They are not mounted by the company landing page. The marketing website does not need a Gemini API key. This redesign does not validate the legacy API endpoints or their model identifiers.
-
-See [the design review and verification notes](docs/design-review.md) for scope, reference provenance, and QA coverage.
+Earlier simulation components and optional Gemini server routes remain available as legacy source. The company landing page renders independently of those routes.
