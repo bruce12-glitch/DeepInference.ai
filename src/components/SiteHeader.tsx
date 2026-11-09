@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { Brand } from "./Brand";
+
 const NAV_ITEMS = [
-  { label: "Our focus", href: "#solutions" },
-  { label: "How we work", href: "#approach" },
-  { label: "Company", href: "#company" },
-  { label: "Resources", href: "#platform" },
+  { label: "PERFORMANCE", href: "#benchmarks" },
+  { label: "ENGINEERING", href: "#isoquant-engineering" },
+  { label: "SELF-OPTIMIZING", href: "#self-optimizing" },
+  { label: "SOLUTIONS", href: "#solutions" },
+  { label: "APPROACH", href: "#approach" },
+  { label: "RESOURCES", href: "#platform" },
 ];
+
 export function SiteHeader({ onContact }: { onContact: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -23,7 +28,7 @@ export function SiteHeader({ onContact }: { onContact: () => void }) {
       if (!headerRef.current?.contains(event.target as Node))
         setMenuOpen(false);
     };
-    const media = window.matchMedia("(min-width: 900px)");
+    const media = window.matchMedia("(min-width: 1001px)");
     const onWide = () => {
       if (media.matches) setMenuOpen(false);
     };
@@ -36,6 +41,7 @@ export function SiteHeader({ onContact }: { onContact: () => void }) {
       media.removeEventListener("change", onWide);
     };
   }, [menuOpen]);
+
   return (
     <header className="site-header" ref={headerRef}>
       <div className="shell header__inner">
@@ -46,7 +52,7 @@ export function SiteHeader({ onContact }: { onContact: () => void }) {
         >
           <Brand />
         </a>
-        <nav className="header__nav" aria-label="Primary navigation">
+        <nav className="header__nav mono" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => (
             <a key={item.href} href={item.href}>
               {item.label}
@@ -55,11 +61,17 @@ export function SiteHeader({ onContact }: { onContact: () => void }) {
         </nav>
         <div className="header__actions">
           <button
-            className="button button--small header__cta"
+            className="button button--secondary button--ripple-glow header__cta mono"
             onClick={onContact}
           >
-            Let’s talk <ArrowUpRight size={15} aria-hidden="true" />
+            TALK TO US
           </button>
+          <a
+            href="#platform"
+            className="button button--primary button--ripple-glow header__cta mono"
+          >
+            START BUILDING <ArrowRight size={14} aria-hidden="true" />
+          </a>
           <button
             ref={toggleRef}
             type="button"
@@ -72,9 +84,9 @@ export function SiteHeader({ onContact }: { onContact: () => void }) {
             onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? (
-              <X size={23} aria-hidden="true" />
+              <X size={22} aria-hidden="true" />
             ) : (
-              <Menu size={23} aria-hidden="true" />
+              <Menu size={22} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -90,20 +102,21 @@ export function SiteHeader({ onContact }: { onContact: () => void }) {
             <a
               key={item.href}
               href={item.href}
+              className="mono"
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
-              <ArrowUpRight size={17} aria-hidden="true" />
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           ))}
           <button
-            className="text-link"
+            className="text-link mono"
             onClick={() => {
               setMenuOpen(false);
               onContact();
             }}
           >
-            Talk to the team <ArrowUpRight size={17} aria-hidden="true" />
+            TALK TO THE TEAM <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         </div>
       </nav>
