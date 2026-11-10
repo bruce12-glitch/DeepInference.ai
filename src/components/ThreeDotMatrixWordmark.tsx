@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 // =========================================================================
@@ -24,19 +24,19 @@ function buildMicroDotGeometry(word: string) {
   if (!ctx) {
     return {
       geometry: new THREE.BufferGeometry(),
-      worldWidth: 20,
-      worldHeight: 5,
+      worldWidth: 24,
+      worldHeight: 4.2,
     };
   }
 
   const fontSpec = `600 ${CONFIG.fontSizePx}px "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
   ctx.font = fontSpec;
 
-  // Measure text bounds
+  // Measure text bounds with generous vertical room for ascenders ('d', 'f') & descenders ('p')
   const metrics = ctx.measureText(word);
-  const padPx = CONFIG.gridStepPx * 4;
+  const padPx = CONFIG.gridStepPx * 6;
   const widthPx = Math.ceil(metrics.width + padPx * 2);
-  const heightPx = Math.ceil(CONFIG.fontSizePx * 1.32);
+  const heightPx = Math.ceil(CONFIG.fontSizePx * 1.48);
 
   offCanvas.width = widthPx;
   offCanvas.height = heightPx;
@@ -47,18 +47,20 @@ function buildMicroDotGeometry(word: string) {
 
   ctx.font = fontSpec;
   ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   if ("letterSpacing" in ctx) {
-    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "-4px";
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+      "-4px";
   }
-  ctx.fillText(word, padPx, heightPx * 0.52);
+  ctx.fillText(word, padPx, Math.round(heightPx * 0.48));
 
   const imgData = ctx.getImageData(0, 0, widthPx, heightPx).data;
   const step = CONFIG.gridStepPx;
   const cols = Math.floor(widthPx / step);
   const rows = Math.floor(heightPx / step);
 
-  // First pass: collect active micro-dots and find tight horizontal bounds
+  // First pass: collect active micro-dots and find tight glyph bounding box
   const rawDots: { c: number; r: number; coverage: number }[] = [];
   let minCol = Infinity;
   let maxCol = -Infinity;
@@ -83,7 +85,7 @@ function buildMicroDotGeometry(word: string) {
 
       const coverage = sum / (step * step * 255);
 
-      // Discard empty background cells — zero background dots
+      // Discard empty background cells — zero background noise
       if (coverage > 0.16) {
         if (c < minCol) minCol = c;
         if (c > maxCol) maxCol = c;
@@ -99,7 +101,16 @@ function buildMicroDotGeometry(word: string) {
     }
   }
 
+  if (rawDots.length === 0) {
+    return {
+      geometry: new THREE.BufferGeometry(),
+      worldWidth: 24,
+      worldHeight: 4.2,
+    };
+  }
+
   const spanCols = Math.max(1, maxCol - minCol);
+  const spanRows = Math.max(1, maxRow - minRow);
   const centerCol = (minCol + maxCol) * 0.5;
   const centerRow = (minRow + maxRow) * 0.5;
 
@@ -123,15 +134,17 @@ function buildMicroDotGeometry(word: string) {
   geometry.setAttribute("aNormX", new THREE.BufferAttribute(aNormX, 1));
   geometry.setAttribute("aCoverage", new THREE.BufferAttribute(aCoverage, 1));
 
+  // Tight horizontal bounds (+1.5 cols so outermost dot radii sit flush with .shell edges)
   return {
     geometry,
-    worldWidth: (spanCols + 6) * CONFIG.dotSpacingWorld,
-    worldHeight: (maxRow - minRow + 6) * CONFIG.dotSpacingWorld,
+    worldWidth: (spanCols + 1.5) * CONFIG.dotSpacingWorld,
+    worldHeight: (spanRows + 2.5) * CONFIG.dotSpacingWorld,
   };
 }
 
 export function ThreeDotMatrixWordmark() {
   const stageRef = useRef<HTMLDivElement>(null);
+  const [webglReady, setWebglReady] = useState(false);
 
   useEffect(() => {
     const container = stageRef.current;
@@ -161,17 +174,18 @@ export function ThreeDotMatrixWordmark() {
       Math.max(1, container.clientHeight),
     );
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    container.innerHTML = "";
-    container.appendChild(renderer.domElement);
+
+    const canvasEl = renderer.domElement;
+    container.appendChild(canvasEl);
 
     // =========================================================================
-    // 2. PURE GPU INFERENCE WAVE SHADER (NO EXTRA ANIMATIONS)
+    // 2. PURE GPU INFERENCE WAVE SHADER
     // =========================================================================
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       uniforms: {
-        uWaveHead: { value: -0.25 },
+        uWaveHead: { value: 0.18 },
         uPointSizePx: { value: 6.0 },
         uLeadSigma: { value: CONFIG.waveLeadSigma },
         uTailDecay: { value: CONFIG.waveTailDecay },
@@ -207,9 +221,9 @@ export function ThreeDotMatrixWordmark() {
 
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 
-          // Crisp circular micro-dot sizing with subtle 12% pulse on wavefront
-          float edgeScale = mix(0.78, 1.0, aCoverage);
-          float waveScale = 1.0 + wave * 0.12;
+          // Crisp circular micro-dot sizing with subtle 10% pulse on wavefront
+          float edgeScale = mix(0.8, 1.0, aCoverage);
+          float waveScale = 1.0 + wave * 0.10;
           gl_PointSize = uPointSizePx * edgeScale * waveScale;
         }
       `,
@@ -224,7 +238,7 @@ export function ThreeDotMatrixWordmark() {
           if (r > 1.0) discard;
 
           // Anti-aliased circular micro-dot disc
-          float circleMask = 1.0 - smoothstep(0.78, 1.0, r);
+          float circleMask = 1.0 - smoothstep(0.76, 1.0, r);
 
           // Subtle cool-neutral tint matching isoquant reference (#e0e2e0 -> #383b39)
           vec3 restTint = vec3(0.97, 1.0, 0.98);
@@ -241,7 +255,7 @@ export function ThreeDotMatrixWordmark() {
 
     let pointsMesh: THREE.Points | null = null;
     let builtGeometry: THREE.BufferGeometry | null = null;
-    let logoMetrics = { worldWidth: 20, worldHeight: 5 };
+    let logoMetrics = { worldWidth: 24, worldHeight: 4.2 };
 
     // =========================================================================
     // 3. RESPONSIVE ORTHOGRAPHIC FRAMING & PIXEL-EXACT DOT SCALING
@@ -256,13 +270,12 @@ export function ThreeDotMatrixWordmark() {
       const pr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(pr);
 
-      // Fit wordmark width edge-to-edge aligned with the website shell
-      const targetWidth = logoMetrics.worldWidth * 1.02;
-      let frustumWidth = targetWidth;
+      // Fit wordmark width edge-to-edge aligned flush with the .shell container
+      let frustumWidth = logoMetrics.worldWidth;
       let frustumHeight = frustumWidth / aspect;
 
-      if (frustumHeight < logoMetrics.worldHeight * 1.25) {
-        frustumHeight = logoMetrics.worldHeight * 1.25;
+      if (frustumHeight < logoMetrics.worldHeight * 1.08) {
+        frustumHeight = logoMetrics.worldHeight * 1.08;
         frustumWidth = frustumHeight * aspect;
       }
 
@@ -274,24 +287,40 @@ export function ThreeDotMatrixWordmark() {
 
       // Compute exact screen-space pixel diameter for each micro-dot
       const pixelsPerWorldUnit = (w * pr) / frustumWidth;
-      material.uniforms.uPointSizePx.value =
-        CONFIG.dotSpacingWorld * pixelsPerWorldUnit * CONFIG.dotRadiusFill;
+      material.uniforms.uPointSizePx.value = Math.max(
+        1.5,
+        CONFIG.dotSpacingWorld * pixelsPerWorldUnit * CONFIG.dotRadiusFill,
+      );
+
+      if (pointsMesh) {
+        renderer.render(scene, camera);
+      }
     };
 
     const initMesh = () => {
       if (disposed) return;
+      if (pointsMesh) {
+        scene.remove(pointsMesh);
+        builtGeometry?.dispose();
+      }
       const built = buildMicroDotGeometry(CONFIG.text);
       builtGeometry = built.geometry;
       logoMetrics = built;
       pointsMesh = new THREE.Points(built.geometry, material);
       scene.add(pointsMesh);
       handleResize();
+      renderer.render(scene, camera);
+      setWebglReady(true);
     };
 
+    // Initialize immediately so Frame 0 is never blank, and re-build if web fonts finish loading later
+    initMesh();
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(initMesh).catch(initMesh);
-    } else {
-      initMesh();
+      document.fonts.ready
+        .then(() => {
+          if (!disposed) initMesh();
+        })
+        .catch(() => {});
     }
 
     const ro = new ResizeObserver(handleResize);
@@ -312,7 +341,7 @@ export function ThreeDotMatrixWordmark() {
     const animate = (now: number) => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden || !pointsMesh) return;
 
       const elapsed = (now - startTime) * 0.001;
       const phase = (elapsed % CONFIG.waveCycleSeconds) / CONFIG.waveCycleSeconds;
@@ -336,6 +365,9 @@ export function ThreeDotMatrixWordmark() {
       builtGeometry?.dispose();
       material.dispose();
       renderer.dispose();
+      if (canvasEl.parentNode === container) {
+        container.removeChild(canvasEl);
+      }
     };
   }, []);
 
@@ -347,6 +379,34 @@ export function ThreeDotMatrixWordmark() {
       data-testid="three-dot-matrix-wordmark"
       role="img"
       aria-label="deepinference high-density micro-dot inference wave wordmark"
-    />
+    >
+      {!webglReady && (
+        <svg
+          className="deep-inference-logo-fallback"
+          viewBox="0 0 1200 200"
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="di-wordmark-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#f0f3ef" stopOpacity="0.92" />
+              <stop offset="55%" stopColor="#aeb8b0" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#5d6660" stopOpacity="0.26" />
+            </linearGradient>
+          </defs>
+          <text
+            x="0"
+            y="148"
+            fill="url(#di-wordmark-grad)"
+            fontFamily="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
+            fontSize="178"
+            fontWeight="600"
+            letterSpacing="-4"
+          >
+            deepinference
+          </text>
+        </svg>
+      )}
+    </div>
   );
 }
