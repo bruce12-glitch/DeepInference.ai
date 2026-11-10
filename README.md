@@ -1,3 +1,9 @@
+<p align="left">
+  <a href="https://bruce12-glitch.github.io/DeepInference/">
+    <img src="./public/brand/wordmark.svg" alt="deepinference" height="48" />
+  </a>
+</p>
+
 # DeepInference
 
 **Ultra-fast inference optimized for your workload.**

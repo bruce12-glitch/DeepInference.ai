@@ -367,7 +367,7 @@ export default function App() {
         >
           <div className="economics-banner__media" aria-hidden="true">
             <img
-              src="./assets/aistudio/economics-river-bg.png"
+              src="./brand/economics-river-bg.png"
               alt=""
               className="economics-banner__img"
             />

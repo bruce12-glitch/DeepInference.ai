@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { computeButtonGlowVariables } from "../utils/waterRippleMath";
 
-const IMAGE_SRC = "./assets/aistudio/animated-lake.jpg";
+const IMAGE_SRC = "./brand/animated-lake.jpg";
 const FALLBACK_IMAGE_SRC = "./assets/aistudio/animated-lake.jpg";
 const MAX_W = 3840; // max canvas width = 4K
 

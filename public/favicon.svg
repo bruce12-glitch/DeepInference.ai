@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="8" fill="#faf9f5"/><g transform="translate(9 6)" color="#24251f"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3h10a15 15 0 0 1 0 30H3V3Z"/><path d="M9 9h4a9 9 0 0 1 0 18H9V9Z"/><path d="M15 15a3 3 0 0 1 0 6"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="10" fill="#101211" />
+  <defs>
+    <clipPath id="fav-mark-clip">
+      <circle cx="24" cy="24" r="16.5" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fav-mark-clip)" fill="#f4f2ed">
+    <rect x="7.2" y="6" width="4.95" height="36" />
+    <rect x="14.5" y="6" width="3.35" height="36" />
+    <rect x="19.85" y="6" width="3.35" height="36" />
+    <rect x="24.95" y="6" width="3.75" height="36" />
+    <rect x="29.9" y="6" width="11.5" height="36" />
+  </g>
+</svg>

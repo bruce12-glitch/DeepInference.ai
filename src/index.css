@@ -553,23 +553,23 @@ em {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   line-height: 1;
-  color: var(--text-strong);
+  color: #f4f2ed;
 }
 
 .brand__mark {
-  width: 28px;
-  height: 28px;
-  color: var(--text-strong);
+  width: 26px;
+  height: 26px;
+  color: #f4f2ed;
 }
 
 .brand__wordmark {
-  font-family: var(--font-sans);
-  font-size: 25px;
-  font-weight: 600;
-  letter-spacing: -1.4px;
-  color: var(--text-strong);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Arial, sans-serif;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.032em;
+  color: #f4f2ed;
 }
 
 .header__brand {
