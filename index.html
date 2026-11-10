@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        try {
+          var nativeFetch =
+            typeof window.fetch === "function"
+              ? window.fetch.bind(window)
+              : undefined;
+          var patchTarget = function (target) {
+            if (!target) return;
+            var desc = Object.getOwnPropertyDescriptor(target, "fetch");
+            if (!desc || desc.configurable !== false) {
+              Object.defineProperty(target, "fetch", {
+                configurable: true,
+                enumerable: true,
+                get: function () {
+                  return nativeFetch;
+                },
+                set: function (fn) {
+                  if (typeof fn === "function") {
+                    nativeFetch = fn;
+                  }
+                },
+              });
+            }
+          };
+          patchTarget(window);
+          if (typeof Window !== "undefined" && Window.prototype) {
+            patchTarget(Window.prototype);
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101211" />
+    <title>DeepInference — Inference optimization for AI teams</title>
+    <meta
+      name="description"
+      content="DeepInference helps AI companies improve response times, GPU memory efficiency, and serving capacity on their production inference stacks."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=2" />
+    <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png?v=2" />
+    <link
+      rel="canonical"
+      href="https://bruce12-glitch.github.io/DeepInference/"
+    />
+    <meta
+      property="og:title"
+      content="DeepInference — Inference optimization for AI teams"
+    />
+    <meta
+      property="og:description"
+      content="Serve models faster and get more from the GPUs you already run. Inference optimization for model builders, AI platforms, and enterprise teams."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://bruce12-glitch.github.io/DeepInference/brand/company-logo.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      capacity-theme="isoquant"
+      name="twitter:image"
+      content="https://bruce12-glitch.github.io/DeepInference/brand/company-logo.png"
+    />
+    <script type="module" crossorigin src="./assets/index-Dlhj1e7j.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DPaVW6mg.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
