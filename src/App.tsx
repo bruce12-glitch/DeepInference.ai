@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -56,8 +56,52 @@ const QUESTIONS = [
 
 export default function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const engagementSectionRef = useRef<HTMLElement>(null);
+  const companySectionRef = useRef<HTMLElement>(null);
   const [contactTopic, setContactTopic] = useState("Inference optimization");
   const [waterActive, setWaterActive] = useState(false);
+  const [engagementRevealed, setEngagementRevealed] = useState(false);
+  const [companyRevealed, setCompanyRevealed] = useState(false);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
+      setEngagementRevealed(true);
+      setCompanyRevealed(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (entry.target === engagementSectionRef.current) {
+            setEngagementRevealed(true);
+            observer.unobserve(entry.target);
+          } else if (entry.target === companySectionRef.current) {
+            setCompanyRevealed(true);
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      {
+        threshold: 0.14,
+        rootMargin: "0px 0px -6% 0px",
+      },
+    );
+
+    if (engagementSectionRef.current) {
+      observer.observe(engagementSectionRef.current);
+    }
+    if (companySectionRef.current) {
+      observer.observe(companySectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   function openContact(topic = "Inference optimization") {
     setContactTopic(topic);
@@ -149,12 +193,14 @@ export default function App() {
         </section>
 
         <section
-          className="engagement-section"
+          ref={engagementSectionRef}
+          className={`engagement-section scroll-reveal-section ${engagementRevealed ? "is-revealed" : ""}`}
           id="approach"
           aria-labelledby="approach-title"
+          data-testid="engagement-section"
         >
           <div className="shell section">
-            <div className="section-heading">
+            <div className="section-heading reveal-item" data-reveal-step="0">
               <p className="eyebrow mono">02 / WORKING TOGETHER</p>
               <div className="section-heading__row">
                 <h2 id="approach-title">
@@ -169,7 +215,11 @@ export default function App() {
             </div>
             <div className="engagement-grid">
               {ENGAGEMENT.map((step, index) => (
-                <article className="engagement-step" key={step.title}>
+                <article
+                  className="engagement-step reveal-item"
+                  data-reveal-step={String(index + 1)}
+                  key={step.title}
+                >
                   <div className="engagement-step__index mono">
                     <span>0{index + 1} / STEP</span>
                     <ArrowRight size={16} aria-hidden="true" />
@@ -184,7 +234,8 @@ export default function App() {
               ))}
             </div>
             <button
-              className="text-link engagement-link"
+              className="text-link engagement-link reveal-item"
+              data-reveal-step="4"
               onClick={() => openContact("A workload assessment")}
             >
               Discuss your deployment{" "}
@@ -194,32 +245,35 @@ export default function App() {
         </section>
 
         <section
-          className="section shell company-section"
+          ref={companySectionRef}
+          className={`section shell company-section scroll-reveal-section ${companyRevealed ? "is-revealed" : ""}`}
           id="company"
           aria-labelledby="company-title"
+          data-testid="company-section"
         >
-          <div className="company-heading">
+          <div className="company-heading reveal-item" data-reveal-step="0">
             <p className="eyebrow mono">03 / THE COMPANY</p>
             <Brand compact />
           </div>
           <div className="company-copy">
-            <h2 id="company-title">
+            <h2 id="company-title" className="reveal-item" data-reveal-step="1">
               We’re building DeepInference
               <br />
               for the teams running AI.
             </h2>
-            <p>
+            <p className="reveal-item" data-reveal-step="2">
               As models become more capable, the systems serving them have more
               work to do. Long context consumes memory. Concurrent traffic puts
               pressure on scheduling. Every deployment has its own tradeoffs.
             </p>
-            <p>
+            <p className="reveal-item" data-reveal-step="3">
               DeepInference is building inference optimization for AI companies,
               model builders, and infrastructure teams. Our focus is practical
               performance engineering, starting with the stack you already have.
             </p>
             <button
-              className="text-link"
+              className="text-link reveal-item"
+              data-reveal-step="4"
               onClick={() => openContact("Working together")}
             >
               Meet the team <ArrowUpRight size={15} aria-hidden="true" />

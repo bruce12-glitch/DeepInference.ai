@@ -1,30 +1,17 @@
-import { useId } from "react";
+export const BRAND_CIRCLE_STRIPES_PATH_28 =
+  "M3.65 6.13L3.65 21.87A13 13 0 0 1 3.65 6.13Z M5.45 4.21A13 13 0 0 1 7.75 2.6L7.75 25.4A13 13 0 0 1 5.45 23.79Z M9.35 1.86A13 13 0 0 1 11.85 1.18L11.85 26.82A13 13 0 0 1 9.35 26.14Z M13.25 1.02A13 13 0 0 1 16.05 1.16L16.05 26.84A13 13 0 0 1 13.25 26.98Z M17.2 1.4A13 13 0 0 1 17.2 26.6L17.2 1.4Z";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
-  const rawId = useId();
-  const clipId = `brand-mark-clip-${rawId.replace(/:/g, "")}`;
-
   return (
     <span className={`brand${compact ? " brand--compact" : ""}`} translate="no">
-      {/* Circular frequency-modulated vertical stripe mark matching company logo */}
+      {/* Pure geometric circular frequency-modulated vertical stripe mark (no clipPath IDs needed) */}
       <svg
         className="brand__mark"
         viewBox="0 0 28 28"
         aria-hidden="true"
         fill="none"
       >
-        <defs>
-          <clipPath id={clipId}>
-            <circle cx="14" cy="14" r="13" />
-          </clipPath>
-        </defs>
-        <g clipPath={`url(#${clipId})`} fill="currentColor">
-          <rect x="0.8" y="0" width="3.9" height="28" />
-          <rect x="6.55" y="0" width="2.65" height="28" />
-          <rect x="10.75" y="0" width="2.65" height="28" />
-          <rect x="14.75" y="0" width="2.95" height="28" />
-          <rect x="18.65" y="0" width="9.0" height="28" />
-        </g>
+        <path d={BRAND_CIRCLE_STRIPES_PATH_28} fill="currentColor" />
       </svg>
       {!compact && (
         <span className="brand__wordmark" aria-label="DeepInference">

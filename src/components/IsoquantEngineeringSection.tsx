@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { Brand } from "./Brand";
 
 interface StackLayerCard {
   index: string;
@@ -1187,8 +1188,7 @@ export function IsoquantEngineeringSection({
               <div className="engine-box">
                 {/* Brand Lockup */}
                 <div className="brand-lockup">
-                  <div className="brand-icon" aria-hidden="true" />
-                  <span className="brand-name">deepinference</span>
+                  <Brand />
                 </div>
 
                 {/* Dual 5x5 Matrices */}
