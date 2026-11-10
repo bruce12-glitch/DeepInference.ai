@@ -290,7 +290,7 @@ em {
 }
 
 .shell {
-  width: min(100% - 96px, 1280px);
+  width: min(100% - clamp(40px, 4.5vw, 88px), 1760px);
   margin-inline: auto;
 }
 
@@ -537,8 +537,8 @@ em {
   left: 0;
   right: 0;
   z-index: 50;
-  background: linear-gradient(#0c0f0ded, #0c0f0d55 70%, transparent);
-  backdrop-filter: blur(4px);
+  background: linear-gradient(rgba(12, 15, 13, 0.72), rgba(12, 15, 13, 0.28) 68%, transparent);
+  backdrop-filter: blur(3px);
   border-bottom: 0;
 }
 
@@ -639,8 +639,8 @@ em {
 .hero {
   position: relative;
   width: 100%;
-  height: min(880px, 95svh);
-  min-height: 740px;
+  height: 100svh;
+  min-height: 760px;
   margin: 0;
   overflow: hidden;
   background: #0b0f10;
@@ -691,19 +691,19 @@ em {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(64% 58% at 24% 62%, rgba(16, 18, 17, 0.72), transparent 72%),
-    linear-gradient(180deg, rgba(16, 18, 17, 0.36) 0%, transparent 28%, rgba(16, 18, 17, 0.22) 68%, var(--canvas) 100%);
+    radial-gradient(54% 52% at 22% 66%, rgba(16, 18, 17, 0.48), transparent 74%),
+    linear-gradient(180deg, rgba(16, 18, 17, 0.12) 0%, transparent 20%, transparent 82%, var(--canvas) 100%);
 }
 
 .hero__shell {
   position: relative;
   z-index: 3;
-  padding-bottom: clamp(68px, 8.5vh, 108px);
+  padding-bottom: clamp(64px, 8vh, 104px);
   pointer-events: none;
 }
 
 .hero__copy {
-  max-width: 720px;
+  max-width: 860px;
   pointer-events: none;
 }
 
@@ -714,17 +714,17 @@ em {
 }
 
 .hero h1 {
-  font-size: clamp(40px, 4.7vw, 62px);
+  font-size: clamp(44px, 5vw, 72px);
   font-weight: 400;
-  line-height: 1.08;
+  line-height: 1.06;
   letter-spacing: -0.045em;
   color: var(--text-strong);
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
 }
 
 .hero__description {
-  max-width: 500px;
-  font-size: 17px;
+  max-width: 580px;
+  font-size: 18px;
   line-height: 1.65;
   color: #c5cfc7;
   margin-top: 22px;

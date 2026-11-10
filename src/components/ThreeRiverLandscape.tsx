@@ -161,7 +161,7 @@ void main(){
   col+=vec3(.8,.87,.93)*rn*.55;
 
   vec2 vq=s-.5;
-  col*=1.-dot(vq,vq)*.55;
+  col*=1.-dot(vq,vq)*.22;
   col+=(hash(gl_FragCoord.xy+fract(t)*100.)-.5)*.018;
   gl_FragColor=vec4(col,1.);
 }`;
