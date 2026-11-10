@@ -1825,9 +1825,7 @@ em {
 .deep-inference-logo-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 5.8 / 1;
-  min-height: 96px;
-  max-height: 290px;
+  height: clamp(180px, 19vw, 280px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1838,7 +1836,7 @@ em {
 
 #logo-stage canvas,
 .deep-inference-logo-stage canvas,
-.deep-inference-logo-fallback {
+.deep-inference-logo-canvas {
   display: block;
   width: 100%;
   height: 100%;
