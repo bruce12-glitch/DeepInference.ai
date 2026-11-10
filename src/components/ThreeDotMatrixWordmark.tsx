@@ -163,6 +163,8 @@ function buildMicroDotGeometry(word: string): BuiltDotMatrix {
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("aNormX", new THREE.BufferAttribute(aNormX, 1));
   geometry.setAttribute("aCoverage", new THREE.BufferAttribute(aCoverage, 1));
+  geometry.computeBoundingBox();
+  geometry.center();
 
   return {
     geometry,
@@ -171,8 +173,8 @@ function buildMicroDotGeometry(word: string): BuiltDotMatrix {
     spanRows,
     centerCol,
     centerRow,
-    worldWidth: (spanCols + 2.0) * CONFIG.dotSpacingWorld,
-    worldHeight: (spanRows + 2.5) * CONFIG.dotSpacingWorld,
+    worldWidth: (spanCols + 1.5) * CONFIG.dotSpacingWorld,
+    worldHeight: (spanRows + 2.0) * CONFIG.dotSpacingWorld,
   };
 }
 
@@ -203,7 +205,7 @@ export function ThreeDotMatrixWordmark() {
     }
 
     if (!renderer) {
-      // 2D Canvas fallback so the micro-dot wordmark always renders cleanly
+      // 2D Canvas fallback centered via container-relative coordinates
       const ctx2d = canvas.getContext("2d");
       if (!ctx2d) return;
 
@@ -212,7 +214,10 @@ export function ThreeDotMatrixWordmark() {
         const w = Math.max(1, container.clientWidth);
         const h = Math.max(1, container.clientHeight);
         const pr = Math.min(window.devicePixelRatio || 1, 2);
-        if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) {
+        if (
+          canvas.width !== Math.round(w * pr) ||
+          canvas.height !== Math.round(h * pr)
+        ) {
           canvas.width = Math.round(w * pr);
           canvas.height = Math.round(h * pr);
         }
@@ -220,8 +225,8 @@ export function ThreeDotMatrixWordmark() {
         ctx2d.setTransform(pr, 0, 0, pr, 0, 0);
         ctx2d.clearRect(0, 0, w, h);
 
-        const scaleX = w / (builtMatrix.spanCols + 2);
-        const scaleY = h / (builtMatrix.spanRows + 3);
+        const scaleX = w / (builtMatrix.spanCols + 1.5);
+        const scaleY = h / (builtMatrix.spanRows + 2);
         const pitch = Math.min(scaleX, scaleY);
         const baseRadius = pitch * 0.5 * CONFIG.dotRadiusFill;
         const cx = w * 0.5;
@@ -232,7 +237,10 @@ export function ThreeDotMatrixWordmark() {
           const delta = d.normX - waveHead;
           const wave =
             delta >= 0
-              ? Math.exp(-(delta * delta) / (2 * CONFIG.waveLeadSigma * CONFIG.waveLeadSigma))
+              ? Math.exp(
+                  -(delta * delta) /
+                    (2 * CONFIG.waveLeadSigma * CONFIG.waveLeadSigma),
+                )
               : Math.exp(delta / CONFIG.waveTailDecay);
           const baseGrad = 0.92 + (0.34 - 0.92) * Math.pow(d.normX, 0.85);
           const lum = baseGrad + (1.0 - baseGrad) * (wave * 0.94);
@@ -254,7 +262,8 @@ export function ThreeDotMatrixWordmark() {
         if (disposed) return;
         rafId = requestAnimationFrame(loop2d);
         const elapsed = (now - startTime) * 0.001;
-        const phase = (elapsed % CONFIG.waveCycleSeconds) / CONFIG.waveCycleSeconds;
+        const phase =
+          (elapsed % CONFIG.waveCycleSeconds) / CONFIG.waveCycleSeconds;
         draw2d(THREE.MathUtils.lerp(-0.25, 1.35, phase));
       };
       rafId = requestAnimationFrame(loop2d);
@@ -269,6 +278,7 @@ export function ThreeDotMatrixWordmark() {
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-10, 10, 5, -5, 0.1, 100);
     camera.position.set(0, 0, 10);
+    camera.lookAt(0, 0, 0);
 
     renderer.setClearColor(0x101211, 0);
 
@@ -356,6 +366,7 @@ export function ThreeDotMatrixWordmark() {
       builtMatrix.geometry,
       material,
     );
+    pointsMesh.position.set(0, 0, 0);
     scene.add(pointsMesh);
 
     // =========================================================================
@@ -364,15 +375,21 @@ export function ThreeDotMatrixWordmark() {
     const handleResize = () => {
       if (disposed || !container || !renderer) return;
       const rect = container.getBoundingClientRect();
-      const w = Math.max(320, Math.round(rect.width || container.clientWidth || 1200));
-      const h = Math.max(120, Math.round(rect.height || container.clientHeight || 220));
+      const w = Math.max(
+        320,
+        Math.round(rect.width || container.clientWidth || 1200),
+      );
+      const h = Math.max(
+        120,
+        Math.round(rect.height || container.clientHeight || 220),
+      );
       const aspect = w / h;
 
       const pr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(pr);
       renderer.setSize(w, h, false);
 
-      // Fit wordmark width edge-to-edge aligned with the .shell container
+      // Fit wordmark centered at (0, 0) inside the container frustum
       let frustumWidth = builtMatrix.worldWidth;
       let frustumHeight = frustumWidth / aspect;
 
@@ -406,6 +423,7 @@ export function ThreeDotMatrixWordmark() {
       builtMatrix.geometry.dispose();
       builtMatrix = nextMatrix;
       pointsMesh = new THREE.Points(builtMatrix.geometry, material);
+      pointsMesh.position.set(0, 0, 0);
       scene.add(pointsMesh);
       handleResize();
     };
@@ -439,9 +457,14 @@ export function ThreeDotMatrixWordmark() {
       if (!visible || document.hidden) return;
 
       const elapsed = (now - startTime) * 0.001;
-      const phase = (elapsed % CONFIG.waveCycleSeconds) / CONFIG.waveCycleSeconds;
+      const phase =
+        (elapsed % CONFIG.waveCycleSeconds) / CONFIG.waveCycleSeconds;
 
-      material.uniforms.uWaveHead.value = THREE.MathUtils.lerp(-0.25, 1.35, phase);
+      material.uniforms.uWaveHead.value = THREE.MathUtils.lerp(
+        -0.25,
+        1.35,
+        phase,
+      );
 
       renderer.render(scene, camera);
     };
