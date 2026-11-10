@@ -2,6 +2,38 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (function () {
+        try {
+          var nativeFetch =
+            typeof window.fetch === "function"
+              ? window.fetch.bind(window)
+              : undefined;
+          var patchTarget = function (target) {
+            if (!target) return;
+            var desc = Object.getOwnPropertyDescriptor(target, "fetch");
+            if (!desc || desc.configurable !== false) {
+              Object.defineProperty(target, "fetch", {
+                configurable: true,
+                enumerable: true,
+                get: function () {
+                  return nativeFetch;
+                },
+                set: function (fn) {
+                  if (typeof fn === "function") {
+                    nativeFetch = fn;
+                  }
+                },
+              });
+            }
+          };
+          patchTarget(window);
+          if (typeof Window !== "undefined" && Window.prototype) {
+            patchTarget(Window.prototype);
+          }
+        } catch (_) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101211" />
     <title>DeepInference — Inference optimization for AI teams</title>
